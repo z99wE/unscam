@@ -814,3 +814,89 @@ body {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Shield Builder (Lego-style 8-block game) */
+.sb-shell {
+  display: grid;
+  gap: 20px;
+}
+
+.sb-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.sb-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.sb-stat-pill {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gq-hairline);
+  background: var(--gq-surface);
+  color: #ffffff;
+}
+
+.sb-shield-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gq-hairline);
+  background: #050506;
+}
+
+@media (max-width: 640px) {
+  .sb-shield-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.sb-brick {
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--gq-hairline);
+  background: #141418;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  padding-top: 6px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sb-brick-filled {
+  background: var(--gq-orange);
+  border-color: #ff7a4d;
+  transform: translateY(-2px);
+}
+
+.sb-stud {
+  width: 10px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.sb-cracked {
+  border-color: var(--gq-orange);
+  animation: sb-shake 0.35s ease;
+}
+
+@keyframes sb-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.sb-reveal {
+  border-top: 1px solid var(--gq-hairline);
+  padding-top: 16px;
+}

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { EdgeTriage } from './components/EdgeTriage';
 import FaultyTerminal from './components/FaultyTerminal';
+import { ShieldBuilder } from './components/ShieldBuilder';
 import { SpectralTiles } from './components/SpectralTiles';
 import { StoryStoryboard } from './components/StoryStoryboard';
 import { TerminalNoise } from './components/TerminalNoise';
-import { ShieldBuilder } from './components/ShieldBuilder';
 import { SAMPLE_CASES } from './data/samples';
 import { runEdgeForensics } from './lib/forensics';
 import type { ContentChannel, ScamAnalysisResult } from './types/scam';
@@ -383,6 +383,17 @@ export function App() {
         )}
 
         {activePage === 'play' && <ShieldBuilder />}
+
+        {activePage === 'play' && (
+          <section className="band-canvas" aria-labelledby="play-title">
+            <div className="container">
+              <h1 id="play-title" className="display-xl">
+                Shield Builder
+              </h1>
+              <ShieldBuilder />
+            </div>
+          </section>
+        )}
 
         {activePage === 'vault' && (
           <section className="band-canvas" aria-labelledby="vault-title">
