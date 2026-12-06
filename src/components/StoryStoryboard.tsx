@@ -45,7 +45,7 @@ const FRAMES: StoryFrame[] = [
     title: 'Clear verdict and safe next steps.',
     body: 'Every scan returns a 0–100 risk score, highlighted evidence, and a one-click safe refusal script.',
     metric: '132 automated tests passing',
-    image: '/assets/hero-shield.jpg',
+    image: '/assets/firewall-gate.jpg',
   },
 ];
 

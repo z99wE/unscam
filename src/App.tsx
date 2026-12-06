@@ -30,7 +30,6 @@ const CAROUSEL_ITEMS = [
   { title: 'Vault Lock Guard', image: '/assets/chrome-padlock.jpg' },
   { title: 'Biometric Radar Lens', image: '/assets/biometric-lens.jpg' },
   { title: 'Encrypted Data Cube', image: '/assets/encrypted-cube.jpg' },
-  { title: 'Liquid-Chrome Shield', image: '/assets/hero-shield.jpg' },
   { title: 'Neural Node Sphere', image: '/assets/neural-node.jpg' },
   { title: 'Firewall Barrier Gate', image: '/assets/firewall-gate.jpg' },
   { title: 'Edge Processor Blade', image: '/assets/edge-blade.jpg' },
