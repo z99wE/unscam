@@ -3,7 +3,12 @@
 unScam helps people spot digital scams before they take the bait. Paste a suspicious message, email, fake offer, website link, or screenshot and get a clear answer: how risky it looks, why, and what to do next.
 
 **Live app:** https://unscam.pages.dev  
-**Source code:** https://github.com/z99wE/unscam
+**Source code:** https://github.com/z99wE/unscam  
+**Deployment:** Cloudflare Pages (auto-deployable via Wrangler/Pages)
+
+## About
+
+unScam is a free, privacy-first scam checker. It helps users identify phishing messages, fraudulent websites, fake offers, suspicious emails, and social-engineering attempts, then gives a clear risk score, plain-language reasons, and safe next steps. It also includes a Cyber Snake practice game powered by AutoScientist-augmented scam examples.
 
 ## The problem it solves
 
