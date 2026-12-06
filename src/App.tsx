@@ -190,8 +190,7 @@ export function App() {
               <div className="carousel-track">
                 {[...CAROUSEL_ITEMS, ...CAROUSEL_ITEMS].map((item, idx) => (
                   <div key={idx} className="carousel-slide">
-                    <img src={item.image} alt={item.title} />
-                    <div className="carousel-caption">{item.title}</div>
+                    <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
                   </div>
                 ))}
               </div>
