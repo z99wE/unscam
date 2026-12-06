@@ -161,6 +161,7 @@ body {
 .container {
   max-width: 1120px;
   margin: 0 auto;
+  padding: 0 24px;
 }
 
 .hero-inner {
@@ -861,9 +862,9 @@ body {
 }
 
 .sb-brick {
-  height: 44px;
+  height: 46px;
   border-radius: 6px;
-  border: 1px solid var(--gq-hairline);
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
   background: #141418;
   display: flex;
   justify-content: space-evenly;
