@@ -47,14 +47,6 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScamAnalysisResult | null>(null);
   const [copiedReply, setCopiedReply] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
-  function handleHeroMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 44;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -44;
-    setTilt({ x, y });
-  }
 
   async function handleAnalyze(e: React.FormEvent) {
     e.preventDefault();
@@ -184,22 +176,17 @@ export function App() {
                   </div>
                 </div>
 
-                <div
-                  className="hero-3d-stage"
-                  onMouseMove={handleHeroMouseMove}
-                  onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-                >
-                  <div
-                    className="hero-3d-card"
+                <div className="hero-3d-stage">
+                  <iframe
+                    src="/assets/neural-orb.html"
+                    title="Interactive 3D Liquid Chrome Neural Orb"
                     style={{
-                      transform: `rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
+                      width: 360,
+                      height: 360,
+                      border: 'none',
+                      background: 'transparent',
                     }}
-                  >
-                    <img
-                      src="/assets/neural-node.jpg"
-                      alt="3D liquid-chrome neural orb"
-                    />
-                  </div>
+                  />
                 </div>
               </div>
             </section>

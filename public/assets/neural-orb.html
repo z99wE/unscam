@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Venom Black & Liquid Chromium — 3D Transparent WebGL</title>
+
+    <!-- Tailwind CSS for minimal floating UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- Modern Three.js ES Modules Importmap -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: background 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Preview backdrop modes (the WebGL canvas itself stays 100% transparent) */
+        body.bg-pitch {
+            background: #000000;
+        }
+
+        body.bg-checker {
+            background-color: #14161b;
+            background-image:
+                linear-gradient(45deg, #21242c 25%, transparent 25%),
+                linear-gradient(-45deg, #21242c 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #21242c 75%),
+                linear-gradient(-45deg, transparent 75%, #21242c 75%);
+            background-size: 26px 26px;
+            background-position: 0 0, 0 13px, 13px -13px, -13px 0;
+        }
+
+        body.bg-obsidian {
+            background: radial-gradient(circle at 50% 45%, #1c1e26 0%, #0d0e12 58%, #050507 100%);
+        }
+
+        body.bg-light {
+            background: radial-gradient(circle at 50% 40%, #ffffff 0%, #e9ecf2 100%);
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+        }
+
+        /* Sleek dark-glass floating pill */
+        .glass-pill {
+            background: rgba(10, 11, 15, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .pill-btn {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .pill-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        .swatch-dot {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .swatch-dot.active {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+        }
+    </style>
+</head>
+<body class="bg-pitch">
+    <!-- Full-viewport 100% transparent WebGL canvas container -->
+    <div id="canvas-container" aria-label="Interactive 3D Venom Black and Liquid Chromium Orb"></div>
+
+    <!-- Ultra-minimal floating bottom-center control pill -->
+    <div id="ui-dock" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 max-w-[95vw] transition-all duration-300">
+        <div class="glass-pill rounded-full px-3 py-2 flex flex-wrap items-center justify-center gap-2">
+            <!-- Backdrop Switcher Dots -->
+            <div class="flex items-center gap-2 pr-2.5 border-r border-white/10" role="group" aria-label="Preview Backdrop">
+                <button data-bg="bg-pitch" title="Pure Black" aria-label="Pure Black Backdrop"
+                    class="swatch-dot active w-4 h-4 rounded-full bg-black border border-white/35"></button>
+                <button data-bg="bg-checker" title="Alpha Transparency Grid" aria-label="Alpha Transparency Grid"
+                    class="swatch-dot w-4 h-4 rounded-full border border-white/35"
+                    style="background: repeating-conic-gradient(#5a5f6d 0% 25%, #181a20 0% 50%) 50% / 6px 6px;"></button>
+                <button data-bg="bg-obsidian" title="Dark Obsidian" aria-label="Dark Obsidian Backdrop"
+                    class="swatch-dot w-4 h-4 rounded-full bg-gradient-to-tr from-zinc-950 to-zinc-700 border border-white/30"></button>
+                <button data-bg="bg-light" title="Light Studio" aria-label="Light Studio Backdrop"
+                    class="swatch-dot w-4 h-4 rounded-full bg-gray-100 border border-black/25"></button>
+            </div>
+
+            <!-- Interactive Motion Toggles -->
+            <div class="flex items-center gap-1">
+                <button id="btn-symbiote" class="pill-btn active px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-300 hover:text-white border border-transparent">
+                    Symbiote
+                </button>
+                <button id="btn-orbit" class="pill-btn active px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-300 hover:text-white border border-transparent">
+                    Auto-Orbit
+                </button>
+                <button id="btn-cursor" class="pill-btn active px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-300 hover:text-white border border-transparent">
+                    Cursor Glow
+                </button>
+            </div>
+
+            <!-- Hide UI Button -->
+            <button id="btn-hide-ui" title="Hide UI" aria-label="Hide UI"
+                class="ml-0.5 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tiny corner restore button when UI is hidden -->
+    <button id="btn-show-ui" title="Show Controls" aria-label="Show Controls"
+        class="hidden fixed bottom-4 right-4 z-20 glass-pill rounded-full px-3 py-1.5 text-[11px] font-medium text-zinc-300 hover:text-white transition-all">
+        UI
+    </button>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        /**
+         * Venom Black Symbiote & Liquid Chromium Neural Orb
+         * ------------------------------------------------------------
+         * Photorealistic Three.js WebGL object with:
+         *  - 100% transparent WebGL canvas
+         *  - Razor-sharp high-contrast procedural studio PMREM environment
+         *  - Real-time GLSL 3D Simplex-noise undulating Venom symbiote core
+         *  - Inner glossy symbiote vein layer hugging the core
+         *  - Liquid-chromium webbed cage with taffy-fillet tapered tubes & delicate sub-strands
+         *  - Magnetic cursor parallax, dynamic rim light sweep, & click/drag liquid surge
+         */
+
+        // Deterministic PRNG (Mulberry32) for consistent sculptural aesthetics
+        function createSeededRandom(seed) {
+            let a = seed >>> 0;
+            return function () {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        /**
+         * Builds a high-contrast studio reflection environment using PMREMGenerator.
+         * Deep black voids paired with razor-sharp pure white & subtle ice-blue softboxes
+         * create liquid-mercury contrast on chrome and wet-obsidian speculars on the core.
+         */
+        function createHighContrastStudioEnv(renderer) {
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            pmrem.compileEquirectangularShader();
+
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x000000);
+
+            const addStrip = (w, h, hex, intensity, pos, lookAt = [0, 0, 0]) => {
+                const geo = new THREE.PlaneGeometry(w, h);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(hex).multiplyScalar(intensity),
+                    side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(pos[0], pos[1], pos[2]);
+                mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+                envScene.add(mesh);
+            };
+
+            // Overhead razor-sharp key ring
+            const ringGeo = new THREE.RingGeometry(4.2, 5.1, 64);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: new THREE.Color(0xffffff).multiplyScalar(3.6),
+                side: THREE.DoubleSide
+            });
+            const topRing = new THREE.Mesh(ringGeo, ringMat);
+            topRing.position.set(0, 11.5, 1.5);
+            topRing.rotation.x = Math.PI / 2;
+            envScene.add(topRing);
+
+            // Tall left chrome rim softbox (pure white)
+            addStrip(2.2, 18, 0xffffff, 4.2, [-12, 1.5, 4]);
+            // Tall right chrome rim softbox (cool ice-silver)
+            addStrip(2.8, 17, 0xdceeff, 3.8, [12, 2, -2]);
+            // Upper-front specular slash for wet Venom core reflection
+            addStrip(9.5, 1.4, 0xffffff, 3.4, [-2.5, 6.5, 11]);
+            // Lower-left cool silver bounce strip
+            addStrip(8.0, 1.6, 0xb8d8ff, 1.9, [-5, -9.5, 6]);
+            // Strong back-top rim strip for silhouette separation
+            addStrip(14, 1.8, 0xffffff, 3.6, [0, 5.5, -12]);
+            // Crisp diagonal accent bar
+            const diagGeo = new THREE.PlaneGeometry(1.2, 13);
+            const diagMat = new THREE.MeshBasicMaterial({
+                color: new THREE.Color(0xeef6ff).multiplyScalar(3.2),
+                side: THREE.DoubleSide
+            });
+            const diag = new THREE.Mesh(diagGeo, diagMat);
+            diag.position.set(8, -4, 9);
+            diag.lookAt(0, 0, 0);
+            diag.rotation.z = 0.65;
+            envScene.add(diag);
+
+            const envRT = pmrem.fromScene(envScene, 0.025);
+            pmrem.dispose();
+            return envRT.texture;
+        }
+
+        /**
+         * Creates a custom variable-radius tapered & flared tube along a 3D curve.
+         * Flares wide smoothly at both endpoints (taffy/symbiote fillets) and pinches
+         * sleekly thin in the middle for a molten liquid-chromium look.
+         */
+        function createTaffyTubeGeometry(curve, tubularSegments, radialSegments, endRadius, midRadius, flarePower = 2.5) {
+            const frames = curve.computeFrenetFrames(tubularSegments, false);
+            const positions = [];
+            const normals = [];
+            const uvs = [];
+            const indices = [];
+
+            const P = new THREE.Vector3();
+            const N = new THREE.Vector3();
+            const vertex = new THREE.Vector3();
+
+            for (let i = 0; i <= tubularSegments; i++) {
+                const u = i / tubularSegments;
+                curve.getPointAt(u, P);
+
+                const normal = frames.normals[i];
+                const binormal = frames.binormals[i];
+
+                // Smoothly flare at endpoints (u=0, u=1) and pinch at center (u=0.5)
+                const edge = Math.abs(2.0 * u - 1.0);
+                const radius = midRadius + (endRadius - midRadius) * Math.pow(edge, flarePower);
+
+                for (let j = 0; j <= radialSegments; j++) {
+                    const v = (j / radialSegments) * Math.PI * 2;
+                    const sin = Math.sin(v);
+                    const cos = -Math.cos(v);
+
+                    N.x = cos * normal.x + sin * binormal.x;
+                    N.y = cos * normal.y + sin * binormal.y;
+                    N.z = cos * normal.z + sin * binormal.z;
+                    N.normalize();
+
+                    vertex.x = P.x + radius * N.x;
+                    vertex.y = P.y + radius * N.y;
+                    vertex.z = P.z + radius * N.z;
+
+                    positions.push(vertex.x, vertex.y, vertex.z);
+                    normals.push(N.x, N.y, N.z);
+                    uvs.push(u, j / radialSegments);
+                }
+            }
+
+            for (let j = 1; j <= tubularSegments; j++) {
+                for (let i = 1; i <= radialSegments; i++) {
+                    const a = (radialSegments + 1) * (j - 1) + (i - 1);
+                    const b = (radialSegments + 1) * j + (i - 1);
+                    const c = (radialSegments + 1) * j + i;
+                    const d = (radialSegments + 1) * (j - 1) + i;
+
+                    indices.push(a, b, d);
+                    indices.push(b, c, d);
+                }
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setIndex(indices);
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+            geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            geometry.computeVertexNormals();
+            return geometry;
+        }
+
+        /**
+         * Creates the living Venom symbiote core with real-time GLSL 3D Simplex noise
+         * vertex displacement + analytical finite-difference normal recomputation.
+         */
+        function createVenomCore() {
+            const symbioteUniforms = {
+                uTime: { value: 0 },
+                uMotionStrength: { value: 1.0 },
+                uSurge: { value: 0.0 },
+                uSurgeDir: { value: new THREE.Vector3(0, 0, 1) }
+            };
+
+            const coreGeo = new THREE.SphereGeometry(1.02, 128, 128);
+            const coreMat = new THREE.MeshPhysicalMaterial({
+                color: 0x020204,
+                metalness: 0.15,
+                roughness: 0.04,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.015,
+                reflectivity: 1.0,
+                envMapIntensity: 2.2,
+                iridescence: 0.18,
+                iridescenceIOR: 1.45
+            });
+
+            coreMat.onBeforeCompile = (shader) => {
+                shader.uniforms.uTime = symbioteUniforms.uTime;
+                shader.uniforms.uMotionStrength = symbioteUniforms.uMotionStrength;
+                shader.uniforms.uSurge = symbioteUniforms.uSurge;
+                shader.uniforms.uSurgeDir = symbioteUniforms.uSurgeDir;
+
+                const noiseGLSL = /* glsl */ `
+                    uniform float uTime;
+                    uniform float uMotionStrength;
+                    uniform float uSurge;
+                    uniform vec3 uSurgeDir;
+
+                    // Ashima 3D Simplex Noise
+                    vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+                    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+                    float snoise(vec3 v) {
+                        const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+                        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+                        vec3 i  = floor(v + dot(v, C.yyy));
+                        vec3 x0 = v - i + dot(i, C.xxx);
+                        vec3 g = step(x0.yzx, x0.xyz);
+                        vec3 l = 1.0 - g;
+                        vec3 i1 = min(g.xyz, l.zxy);
+                        vec3 i2 = max(g.xyz, l.zxy);
+                        vec3 x1 = x0 - i1 + C.xxx;
+                        vec3 x2 = x0 - i2 + C.yyy;
+                        vec3 x3 = x0 - D.yyy;
+                        i = mod(i, 289.0);
+                        vec4 p = permute(permute(permute(
+                            i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+                        float n_ = 1.0 / 7.0;
+                        vec3 ns = n_ * D.wyz - D.xzx;
+                        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+                        vec4 x_ = floor(j * ns.z);
+                        vec4 y_ = floor(j - 7.0 * x_);
+                        vec4 x = x_ * ns.x + ns.yyyy;
+                        vec4 y = y_ * ns.x + ns.yyyy;
+                        vec4 h = 1.0 - abs(x) - abs(y);
+                        vec4 b0 = vec4(x.xy, y.xy);
+                        vec4 b1 = vec4(x.zw, y.zw);
+                        vec4 s0 = floor(b0) * 2.0 + 1.0;
+                        vec4 s1 = floor(b1) * 2.0 + 1.0;
+                        vec4 sh = -step(h, vec4(0.0));
+                        vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+                        vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+                        vec3 p0 = vec3(a0.xy, h.x);
+                        vec3 p1 = vec3(a0.zw, h.y);
+                        vec3 p2 = vec3(a1.xy, h.z);
+                        vec3 p3 = vec3(a1.zw, h.w);
+                        vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+                        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+                        vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+                        m = m * m;
+                        return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+                    }
+
+                    float venomDisplacement(vec3 p) {
+                        float t = uTime * 0.42;
+                        float n1 = snoise(p * 1.65 + vec3(t, -t * 0.7, t * 0.5));
+                        float n2 = snoise(p * 3.4 - vec3(t * 0.9, t * 1.1, -t * 0.6)) * 0.38;
+                        float baseWave = (n1 + n2) * 0.032 * uMotionStrength;
+
+                        // Interactive sensual liquid surge ripple
+                        float align = dot(normalize(p), normalize(uSurgeDir));
+                        float ripple = sin(align * 11.0 - uTime * 7.5) * exp(-abs(align - 0.65) * 2.2);
+                        float surgeWave = ripple * 0.038 * uSurge;
+
+                        return baseWave + surgeWave;
+                    }
+                `;
+
+                shader.vertexShader = shader.vertexShader.replace(
+                    '#include <common>',
+                    `#include <common>\n${noiseGLSL}`
+                );
+
+                // Perturb normals smoothly via tangent-space finite differences
+                shader.vertexShader = shader.vertexShader.replace(
+                    '#include <beginnormal_vertex>',
+                    /* glsl */ `
+                    #include <beginnormal_vertex>
+                    vec3 nDir = normalize(position);
+                    vec3 upVec = abs(nDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+                    vec3 tangent = normalize(cross(upVec, nDir));
+                    vec3 bitangent = normalize(cross(nDir, tangent));
+                    float eps = 0.015;
+                    vec3 p0 = position + nDir * venomDisplacement(position);
+                    vec3 pT = (position + tangent * eps);
+                    pT = normalize(pT) * length(position);
+                    pT += normalize(pT) * venomDisplacement(pT);
+                    vec3 pB = (position + bitangent * eps);
+                    pB = normalize(pB) * length(position);
+                    pB += normalize(pB) * venomDisplacement(pB);
+                    objectNormal = normalize(cross(pT - p0, pB - p0));
+                    `
+                );
+
+                shader.vertexShader = shader.vertexShader.replace(
+                    '#include <begin_vertex>',
+                    /* glsl */ `
+                    #include <begin_vertex>
+                    transformed = position + normalize(position) * venomDisplacement(position);
+                    `
+                );
+            };
+
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            return { coreMesh, symbioteUniforms };
+        }
+
+        /**
+         * Creates a subtle second inner layer of ultra-glossy black symbiote veins
+         * hugging tightly just over the Venom core's surface.
+         */
+        function createSymbioteVeins() {
+            const veinGroup = new THREE.Group();
+            const rand = createSeededRandom(9913);
+
+            const veinMat = new THREE.MeshPhysicalMaterial({
+                color: 0x030306,
+                metalness: 0.35,
+                roughness: 0.03,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.015,
+                envMapIntensity: 2.3
+            });
+
+            const veinCount = 16;
+            for (let i = 0; i < veinCount; i++) {
+                const pts = [];
+                let theta = rand() * Math.PI * 2;
+                let phi = Math.acos(2 * rand() - 1);
+                const steps = 6;
+
+                for (let s = 0; s < steps; s++) {
+                    const r = 1.032 + Math.sin((s / (steps - 1)) * Math.PI) * 0.022;
+                    pts.push(new THREE.Vector3(
+                        r * Math.sin(phi) * Math.cos(theta),
+                        r * Math.cos(phi),
+                        r * Math.sin(phi) * Math.sin(theta)
+                    ));
+                    theta += (rand() - 0.5) * 0.72;
+                    phi = Math.max(0.25, Math.min(Math.PI - 0.25, phi + (rand() - 0.5) * 0.58));
+                }
+
+                const curve = new THREE.CatmullRomCurve3(pts);
+                const geo = createTaffyTubeGeometry(curve, 24, 8, 0.014, 0.007, 2.0);
+                veinGroup.add(new THREE.Mesh(geo, veinMat));
+            }
+
+            return veinGroup;
+        }
+
+        /**
+         * Builds the asymmetric organic liquid-chromium webbed cage:
+         *  - ~46 organically jittered Fibonacci-sphere nodes with molten droplet beads
+         *  - Primary outward-bowed taffy-fillet chrome tubes
+         *  - Delicate secondary web filaments branching from midpoints to neighboring strands
+         */
+        function createLiquidChromiumCage() {
+            const cageGroup = new THREE.Group();
+            const rand = createSeededRandom(42088);
+
+            const chromeMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                metalness: 1.0,
+                roughness: 0.03,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.02,
+                envMapIntensity: 2.6
+            });
+
+            // 1. Organically jittered Fibonacci-sphere nodes
+            const nodeCount = 46;
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const nodes = [];
+
+            for (let i = 0; i < nodeCount; i++) {
+                const y = 1 - (i / (nodeCount - 1)) * 2;
+                const theta = goldenAngle * i + (rand() - 0.5) * 0.26;
+                const jitterY = Math.max(-0.96, Math.min(0.96, y + (rand() - 0.5) * 0.16));
+                const rAtY = Math.sqrt(Math.max(0, 1 - jitterY * jitterY));
+                const shellR = 1.21 + (rand() - 0.5) * 0.11;
+
+                const pos = new THREE.Vector3(
+                    Math.cos(theta) * rAtY * shellR,
+                    jitterY * shellR,
+                    Math.sin(theta) * rAtY * shellR
+                );
+
+                const nodeRadius = 0.046 + rand() * 0.022;
+                nodes.push({ pos, radius: nodeRadius });
+
+                // Slightly organically elongated/deformed glossy chrome droplet at junction
+                const dropletGeo = new THREE.SphereGeometry(nodeRadius, 24, 24);
+                const droplet = new THREE.Mesh(dropletGeo, chromeMat);
+                droplet.position.copy(pos);
+                droplet.scale.set(
+                    0.9 + rand() * 0.25,
+                    0.9 + rand() * 0.25,
+                    0.9 + rand() * 0.25
+                );
+                droplet.lookAt(0, 0, 0);
+                cageGroup.add(droplet);
+            }
+
+            // 2. Primary taffy-fillet strands + store midpoints for secondary web filaments
+            const connectedPairs = new Set();
+            const primaryMidpoints = [];
+
+            for (let i = 0; i < nodes.length; i++) {
+                const distances = [];
+                for (let j = 0; j < nodes.length; j++) {
+                    if (i === j) continue;
+                    distances.push({ index: j, dist: nodes[i].pos.distanceTo(nodes[j].pos) });
+                }
+                distances.sort((a, b) => a.dist - b.dist);
+
+                const primaryCount = 3 + (i % 2);
+                for (let k = 0; k < primaryCount; k++) {
+                    const j = distances[k].index;
+                    const pairKey = i < j ? `${i}-${j}` : `${j}-${i}`;
+                    if (connectedPairs.has(pairKey)) continue;
+                    connectedPairs.add(pairKey);
+
+                    const pA = nodes[i].pos;
+                    const pB = nodes[j].pos;
+                    const avgR = (pA.length() + pB.length()) * 0.5;
+
+                    const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+                    mid.normalize().multiplyScalar(avgR + 0.024 + rand() * 0.032);
+
+                    const sideAxis = new THREE.Vector3().crossVectors(pA, pB).normalize();
+                    mid.addScaledVector(sideAxis, (rand() - 0.5) * 0.06);
+
+                    const c1 = new THREE.Vector3().lerpVectors(pA, mid, 0.52).normalize().multiplyScalar(avgR + 0.012);
+                    const c2 = new THREE.Vector3().lerpVectors(mid, pB, 0.48).normalize().multiplyScalar(avgR + 0.012);
+
+                    const curve = new THREE.CatmullRomCurve3([pA, c1, mid, c2, pB]);
+                    const endR = Math.min(nodes[i].radius, nodes[j].radius) * 0.92;
+                    const midR = 0.013 + rand() * 0.008;
+
+                    const tubeGeo = createTaffyTubeGeometry(curve, 24, 12, endR, midR, 2.6);
+                    cageGroup.add(new THREE.Mesh(tubeGeo, chromeMat));
+
+                    primaryMidpoints.push({ pos: curve.getPoint(0.5), nodeA: i, nodeB: j });
+                }
+            }
+
+            // 3. Delicate secondary web filaments branching from primary midpoints to nearby midpoints/nodes
+            for (let m = 0; m < primaryMidpoints.length; m++) {
+                if (rand() > 0.52) continue;
+
+                const origin = primaryMidpoints[m].pos;
+                let bestTarget = null;
+                let bestDist = Infinity;
+
+                for (let n = m + 1; n < primaryMidpoints.length; n++) {
+                    const d = origin.distanceTo(primaryMidpoints[n].pos);
+                    if (d > 0.22 && d < 0.68 && d < bestDist) {
+                        bestDist = d;
+                        bestTarget = primaryMidpoints[n].pos;
+                    }
+                }
+
+                if (bestTarget) {
+                    const mid = new THREE.Vector3().addVectors(origin, bestTarget).multiplyScalar(0.5);
+                    const innerShell = 1.15 + rand() * 0.08;
+                    mid.normalize().multiplyScalar(innerShell);
+
+                    const side = new THREE.Vector3().crossVectors(origin, bestTarget).normalize();
+                    mid.addScaledVector(side, (rand() - 0.5) * 0.05);
+
+                    const subCurve = new THREE.CatmullRomCurve3([origin, mid, bestTarget]);
+                    const subGeo = createTaffyTubeGeometry(subCurve, 18, 8, 0.020, 0.0065, 2.8);
+                    cageGroup.add(new THREE.Mesh(subGeo, chromeMat));
+                }
+            }
+
+            return cageGroup;
+        }
+
+        // Main initialization on window load
+        window.onload = function () {
+            const container = document.getElementById('canvas-container');
+
+            // 1. Scene & 100% Transparent WebGL Renderer
+            const scene = new THREE.Scene();
+
+            const renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setClearColor(0x000000, 0);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            container.appendChild(renderer.domElement);
+
+            // 2. Camera & Buttery-Smooth OrbitControls
+            const camera = new THREE.PerspectiveCamera(
+                36,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                100
+            );
+            camera.position.set(0, 0.12, 4.45);
+
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.045;
+            controls.enablePan = false;
+            controls.minDistance = 2.55;
+            controls.maxDistance = 7.2;
+            controls.rotateSpeed = 0.72;
+            controls.zoomSpeed = 0.85;
+
+            // 3. High-Contrast Studio Reflection Environment & Dynamic Rim Lights
+            scene.environment = createHighContrastStudioEnv(renderer);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+            keyLight.position.set(4, 6, 5);
+            scene.add(keyLight);
+
+            const backRimLight = new THREE.DirectionalLight(0xd8ecff, 1.35);
+            backRimLight.position.set(-6, 3, -5);
+            scene.add(backRimLight);
+
+            // Dynamic cursor-tracking specular rim light
+            const cursorRimLight = new THREE.PointLight(0xeef6ff, 18, 12, 1.6);
+            cursorRimLight.position.set(0, 1.5, 3.2);
+            scene.add(cursorRimLight);
+
+            // 4. Assemble the Venom & Liquid Chromium Orb
+            const orbGroup = new THREE.Group();
+            scene.add(orbGroup);
+
+            const { coreMesh, symbioteUniforms } = createVenomCore();
+            orbGroup.add(coreMesh);
+
+            const symbioteVeins = createSymbioteVeins();
+            orbGroup.add(symbioteVeins);
+
+            const chromeCage = createLiquidChromiumCage();
+            orbGroup.add(chromeCage);
+
+            // 5. Interaction State & Liquid Surge Physics
+            let isSymbioteMotion = true;
+            let isAutoOrbit = true;
+            let isCursorGlow = true;
+
+            const pointerTarget = { x: 0, y: 0 };
+            const pointerCurrent = { x: 0, y: 0 };
+            let lastPointer = { x: 0, y: 0 };
+            let surgeEnergy = 0;
+
+            const triggerSurge = (nx, ny, amount) => {
+                surgeEnergy = Math.min(1.4, surgeEnergy + amount);
+                symbioteUniforms.uSurgeDir.value.set(nx, -ny, 0.85).normalize();
+            };
+
+            window.addEventListener('pointermove', (e) => {
+                const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                const ny = (e.clientY / window.innerHeight) * 2 - 1;
+                const speed = Math.hypot(nx - lastPointer.x, ny - lastPointer.y);
+                lastPointer.x = nx;
+                lastPointer.y = ny;
+
+                pointerTarget.x = nx;
+                pointerTarget.y = ny;
+
+                if (speed > 0.035 && isSymbioteMotion) {
+                    triggerSurge(nx, ny, Math.min(0.45, speed * 2.2));
+                }
+            });
+
+            window.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('#ui-dock') || e.target.closest('#btn-show-ui')) return;
+                const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                const ny = (e.clientY / window.innerHeight) * 2 - 1;
+                if (isSymbioteMotion) {
+                    triggerSurge(nx, ny, 0.85);
+                }
+            });
+
+            window.addEventListener('pointerleave', () => {
+                pointerTarget.x = 0;
+                pointerTarget.y = 0;
+            });
+
+            // 6. Minimal Floating UI Wiring
+            const swatches = document.querySelectorAll('.swatch-dot');
+            swatches.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.body.className = btn.dataset.bg;
+                    swatches.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            const btnSymbiote = document.getElementById('btn-symbiote');
+            btnSymbiote.addEventListener('click', () => {
+                isSymbioteMotion = !isSymbioteMotion;
+                btnSymbiote.classList.toggle('active', isSymbioteMotion);
+            });
+
+            const btnOrbit = document.getElementById('btn-orbit');
+            btnOrbit.addEventListener('click', () => {
+                isAutoOrbit = !isAutoOrbit;
+                btnOrbit.classList.toggle('active', isAutoOrbit);
+            });
+
+            const btnCursor = document.getElementById('btn-cursor');
+            btnCursor.addEventListener('click', () => {
+                isCursorGlow = !isCursorGlow;
+                btnCursor.classList.toggle('active', isCursorGlow);
+            });
+
+            const uiDock = document.getElementById('ui-dock');
+            const btnHideUI = document.getElementById('btn-hide-ui');
+            const btnShowUI = document.getElementById('btn-show-ui');
+
+            btnHideUI.addEventListener('click', () => {
+                uiDock.classList.add('hidden');
+                btnShowUI.classList.remove('hidden');
+            });
+
+            btnShowUI.addEventListener('click', () => {
+                btnShowUI.classList.add('hidden');
+                uiDock.classList.remove('hidden');
+            });
+
+            // 7. Responsive Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            });
+
+            // 8. 60fps Animation Loop
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const delta = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.getElapsedTime();
+
+                // Smoothly decay liquid surge energy
+                surgeEnergy = Math.max(0, surgeEnergy - delta * 1.15);
+                symbioteUniforms.uTime.value = elapsed;
+                symbioteUniforms.uSurge.value = isSymbioteMotion ? surgeEnergy : 0;
+
+                // Smoothly interpolate symbiote motion strength
+                const targetMotion = isSymbioteMotion ? 1.0 : 0.0;
+                symbioteUniforms.uMotionStrength.value +=
+                    (targetMotion - symbioteUniforms.uMotionStrength.value) * 0.08;
+
+                // Smooth magnetic cursor parallax
+                const tx = isCursorGlow ? pointerTarget.x : 0;
+                const ty = isCursorGlow ? pointerTarget.y : 0;
+                pointerCurrent.x += (tx - pointerCurrent.x) * 0.055;
+                pointerCurrent.y += (ty - pointerCurrent.y) * 0.055;
+
+                // Dynamic rim light glides across chrome & Venom core
+                cursorRimLight.intensity = isCursorGlow ? 18 : 0;
+                cursorRimLight.position.set(
+                    pointerCurrent.x * 3.4,
+                    -pointerCurrent.y * 2.6 + 0.8,
+                    3.1
+                );
+
+                // Organic floating & alive breathing synced with the Venom core
+                if (isSymbioteMotion) {
+                    orbGroup.position.y = Math.sin(elapsed * 0.85) * 0.05;
+                    const breathe = 1.0 + Math.sin(elapsed * 1.15) * 0.011 + surgeEnergy * 0.012;
+                    chromeCage.scale.setScalar(breathe);
+                    symbioteVeins.scale.setScalar(1.0 + Math.sin(elapsed * 1.15 + 0.6) * 0.008);
+                }
+
+                // Continuous slow rotation + subtle counter-rotation on core & veins
+                if (isAutoOrbit) {
+                    chromeCage.rotation.y += 0.0024;
+                    chromeCage.rotation.x += 0.0007;
+                    coreMesh.rotation.y -= 0.0014;
+                    symbioteVeins.rotation.y -= 0.0018;
+                    symbioteVeins.rotation.z += 0.0006;
+                }
+
+                // Magnetic tilt toward cursor
+                orbGroup.rotation.y = pointerCurrent.x * 0.34;
+                orbGroup.rotation.x = pointerCurrent.y * 0.24;
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        };
+    </script>
+</body>
+</html>
