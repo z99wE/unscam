@@ -49,7 +49,7 @@ export const PROVIDER_PRESETS: Record<LlmProviderKind, Pick<LlmProviderConfig, '
     kind: 'openrouter',
     label: 'OpenRouter',
     baseUrl: 'https://openrouter.ai/api/v1',
-    model: 'openai/gpt-4o-mini',
+    model: 'deepseek/deepseek-chat',
   },
   local: {
     kind: 'local',
