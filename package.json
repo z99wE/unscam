@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "train": "node scripts/train-model.mjs",
+    "distill": "node scripts/distill-with-adaption.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

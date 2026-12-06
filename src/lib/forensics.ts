@@ -4,360 +4,702 @@ import type {
   ForensicSignal,
   RiskVerdict,
   ScamAnalysisResult,
+  SignalCategory,
 } from '../types/scam';
+import { detectImpersonation } from './brands';
+import { classifyText } from './classifier';
+import {
+  HIGH_RISK_TLDS,
+  URL_SHORTENERS,
+  decodePunycode,
+  isIpAddress,
+  normalizeHost,
+  registrableDomain,
+} from './domain';
+import { ALL_RULES, severityForWeight, type PatternRule } from './patterns';
+import { fingerprintAttack } from './playbook';
 
-const SUSPICIOUS_TLDS = new Set([
-  'tk', 'ml', 'ga', 'cf', 'gq', 'xyz', 'top', 'click', 'zip', 'mov',
-  'work', 'date', 'loan', 'win', 'bid', 'stream', 'download', 'racing',
-  'icu', 'buzz', 'rest', 'cam', 'monster',
+export const ENGINE_VERSION = '2.1.0';
+
+/** Per-category ceilings keep one noisy category from saturating the score. */
+const CATEGORY_CAPS: Record<SignalCategory, number> = {
+  obfuscation: 30,
+  url: 55,
+  impersonation: 40,
+  credential: 45,
+  financial: 45,
+  urgency: 26,
+  delivery: 20,
+  contact: 20,
+};
+
+const VERDICT_SCAM_AT = 65;
+const VERDICT_SUSPICIOUS_AT = 30;
+
+const MAX_URLS = 12;
+
+const FILE_EXTENSION_NOISE = new Set([
+  'html', 'htm', 'php', 'asp', 'aspx', 'jsp', 'cgi', 'js', 'mjs', 'css',
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'pdf', 'doc', 'docx',
+  'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'json', 'xml', 'zip', 'gz',
 ]);
 
-const URL_SHORTENERS = new Set([
-  'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd',
-  'buff.ly', 'rebrand.ly', 'cutt.ly', 'shorturl.at', 'rb.gy',
-]);
+const ZERO_WIDTH_REGEX = /[\u200B-\u200D\uFEFF\u2060]/;
+const ZERO_WIDTH_COUNT_REGEX = /[\u200B-\u200D\uFEFF\u2060]/g;
+const BIDI_REGEX = /[\u202A-\u202E\u2066-\u2069]/;
+const TAG_CHARS_REGEX = /[\u{E0000}-\u{E007F}]/u;
+const LATIN_REGEX = /\p{Script=Latin}/u;
+const CYRILLIC_REGEX = /\p{Script=Cyrillic}/u;
+const GREEK_REGEX = /\p{Script=Greek}/u;
 
-const PROTECTED_BRANDS: Array<{ name: string; domains: string[] }> = [
-  { name: 'PayPal', domains: ['paypal.com'] },
-  { name: 'Apple', domains: ['apple.com', 'icloud.com'] },
-  { name: 'Microsoft', domains: ['microsoft.com', 'live.com', 'outlook.com', 'office.com'] },
-  { name: 'Google', domains: ['google.com', 'gmail.com', 'accounts.google.com'] },
-  { name: 'Amazon', domains: ['amazon.com', 'aws.amazon.com'] },
-  { name: 'Chase', domains: ['chase.com'] },
-  { name: 'Bank of America', domains: ['bankofamerica.com'] },
-  { name: 'Wells Fargo', domains: ['wellsfargo.com'] },
-  { name: 'Coinbase', domains: ['coinbase.com'] },
-  { name: 'Binance', domains: ['binance.com'] },
-  { name: 'Netflix', domains: ['netflix.com'] },
-  { name: 'USPS', domains: ['usps.com'] },
-  { name: 'FedEx', domains: ['fedex.com'] },
-  { name: 'DHL', domains: ['dhl.com'] },
-  { name: 'IRS', domains: ['irs.gov'] },
-  { name: 'Stripe', domains: ['stripe.com'] },
-];
+const FULL_URL_REGEX = /\bhttps?:\/\/[^\s<>"'`]+/gi;
+const BARE_DOMAIN_REGEX =
+  /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24})\b(?:\/[^\s<>"'`]*)?/gi;
+const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
+const PHONE_REGEX = /\b(?:\+\d{1,3}[ .-]?)?(?:\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}|\d{10,15})\b/;
+const EMAIL_REGEX = /\b[\w.+-]+@[\w-]+(?:\.[\w-]{2,})+\b/;
 
-const URGENCY_PATTERNS: Array<{ pattern: RegExp; label: string; weight: number }> = [
-  { pattern: /\b(within\s+24\s+hours?|immediately|urgent|act\s+now|expires?\s+today|final\s+notice)\b/i, label: 'Artificial time pressure', weight: 16 },
-  { pattern: /\b(account\s+(?:has\s+been\s+)?(?:suspended|locked|restricted|compromised|terminated))\b/i, label: 'Account suspension threat', weight: 22 },
-  { pattern: /\b(legal\s+action|arrest\s+warrant|lawsuit|irs\s+notice|tax\s+penalty)\b/i, label: 'Legal or government intimidation', weight: 24 },
-  { pattern: /\b(unauthorized\s+(?:login|transaction|activity|charge)|security\s+alert)\b/i, label: 'Fear-based security alert', weight: 18 },
-];
+/* ------------------------------------------------------------------------- */
+/* URL extraction                                                            */
+/* ------------------------------------------------------------------------- */
 
-const CREDENTIAL_PATTERNS: Array<{ pattern: RegExp; label: string; weight: number }> = [
-  { pattern: /\b(verify\s+your\s+(?:identity|account|billing|card|ssn)|confirm\s+your\s+(?:password|pin|ssn|details))\b/i, label: 'Credential or identity harvesting', weight: 26 },
-  { pattern: /\b(seed\s+phrase|recovery\s+phrase|private\s+key|12-word|24-word)\b/i, label: 'Crypto wallet seed phrase request', weight: 40 },
-  { pattern: /\b(one-time\s+passcode|otp|2fa\s+code|verification\s+code)\b.*\b(share|send|reply|enter)\b/i, label: '2FA / OTP interception attempt', weight: 32 },
-  { pattern: /\b(reset\s+your\s+password|update\s+payment\s+method|billing\s+failed)\b/i, label: 'Account takeover lure', weight: 18 },
-];
-
-const FINANCIAL_PATTERNS: Array<{ pattern: RegExp; label: string; weight: number }> = [
-  { pattern: /\b(gift\s+card|apple\s+card|google\s+play\s+card|steam\s+card)\b/i, label: 'Gift card payment demand', weight: 35 },
-  { pattern: /\b(wire\s+transfer|western\s+union|moneygram|zelle\s+only|crypto\s+only)\b/i, label: 'Irreversible payment method', weight: 25 },
-  { pattern: /\b(guaranteed\s+(?:returns?|profit)|double\s+your\s+(?:money|crypto)|risk-free\s+investment)\b/i, label: 'Unrealistic financial return', weight: 30 },
-  { pattern: /\b(claim\s+your\s+(?:prize|reward|airdrop|refund|inheritance)|you\s+(?:have\s+)?won)\b/i, label: 'Fake prize or airdrop lure', weight: 24 },
-  { pattern: /\b(processing\s+fee|customs\s+fee|release\s+fee|advance\s+fee)\b/i, label: 'Advance-fee fraud pattern', weight: 24 },
-];
-
-const URL_REGEX = /https?:\/\/[^\s<>"')\]]+/gi;
-const ZERO_WIDTH_REGEX = /[\u200B-\u200D\uFEFF]/g;
-const CYRILLIC_REGEX = /[\u0400-\u04FF]/;
-
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
-
-  for (let i = 1; i <= m; i++) {
-    let prev = i - 1;
-    dp[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const temp = dp[j] ?? 0;
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[j] = Math.min((dp[j] ?? 0) + 1, (dp[j - 1] ?? 0) + 1, prev + cost);
-      prev = temp;
-    }
-  }
-  return dp[n] ?? 0;
+/** Fold "defanged" indicators (`hxxp`, `[.]`, `(dot)`) back into real URLs. */
+function refang(text: string): string {
+  return text
+    .replace(/\bhxxp(s?):\/\//gi, 'http$1://')
+    .replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)/gi, '.')
+    .replace(/\[:\]/g, ':');
 }
 
-function detectBrandImpersonation(hostname: string): string | undefined {
-  const cleanHost = hostname.toLowerCase().replace(/^www\./, '');
-  const hostBase = cleanHost.split('.')[0] ?? cleanHost;
+function trimUrl(raw: string): string {
+  return raw.replace(TRAILING_PUNCTUATION, '');
+}
 
-  for (const brand of PROTECTED_BRANDS) {
-    if (brand.domains.some((d) => cleanHost === d || cleanHost.endsWith(`.${d}`))) {
-      return undefined; // Legitimate domain
+function isLikelyFile(match: string): boolean {
+  const path = match.split('/').slice(1).join('/');
+  if (!path) return false;
+  const lastSegment = path.split(/[?#]/)[0] ?? '';
+  const extension = lastSegment.includes('.') ? lastSegment.split('.').pop() : undefined;
+  return extension ? FILE_EXTENSION_NOISE.has(extension.toLowerCase()) : false;
+}
+
+/**
+ * Pull every URL-ish string out of a message. Handles full URLs, bare domains
+ * typed without a scheme (`chase-verify.xyz/login`) and defanged indicators.
+ * Returns at most `MAX_URLS` unique candidates.
+ */
+export function extractUrlCandidates(text: string): string[] {
+  const haystack = refang(text);
+  const found: string[] = [];
+  const seen = new Set<string>();
+
+  const push = (candidate: string) => {
+    const trimmed = trimUrl(candidate);
+    if (!trimmed) return;
+
+    const host = normalizeHost(trimmed);
+    if (!host) return;
+
+    if (!isIpAddress(host)) {
+      if (!host.includes('.')) return;
+      const tld = host.split('.').pop() ?? '';
+      if (tld.length < 2) return;
+      if (FILE_EXTENSION_NOISE.has(tld) && !trimmed.startsWith('http')) return;
     }
-    const brandSlug = brand.name.toLowerCase().replace(/\s+/g, '');
-    if (cleanHost.includes(brandSlug)) {
-      return brand.name;
-    }
-    if (hostBase.length >= 4 && levenshtein(hostBase, brandSlug) <= 2) {
-      return brand.name;
-    }
+
+    const key = trimmed.toLowerCase().replace(/\/$/, '');
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push(trimmed);
+  };
+
+  for (const match of haystack.match(FULL_URL_REGEX) ?? []) {
+    push(match);
   }
-  return undefined;
+
+  for (const match of haystack.match(BARE_DOMAIN_REGEX) ?? []) {
+    const startIndex = haystack.indexOf(match);
+    const previousChar = startIndex > 0 ? haystack[startIndex - 1] : '';
+    if (previousChar === '@' || previousChar === '.' || previousChar === '/') continue;
+    if (isLikelyFile(match)) continue;
+    push(match);
+  }
+
+  return found.slice(0, MAX_URLS);
+}
+
+function maskUrl(raw: string): string {
+  try {
+    const parsed = new URL(raw.includes('://') ? raw : `http://${raw}`);
+    const path = parsed.pathname === '/' ? '' : parsed.pathname;
+    const query = parsed.search;
+    const hasCredentials = Boolean(parsed.username || parsed.password);
+    return `${parsed.protocol}//${hasCredentials ? '[hidden]@' : ''}${parsed.hostname}${path}${query}`;
+  } catch {
+    return raw;
+  }
+}
+
+export function analyzeUrl(raw: string): ExtractedUrl {
+  const withScheme = raw.includes('://') ? raw : `http://${raw}`;
+  const parsed = new URL(withScheme);
+  const hostname = parsed.hostname.toLowerCase();
+  const registrable = registrableDomain(hostname);
+  const tld = hostname.split('.').pop() ?? '';
+  const impersonation = detectImpersonation(hostname);
+  const portMatch = /:(\d{2,5})$/.exec(parsed.host);
+
+  return {
+    raw,
+    hostname,
+    registrableDomain: registrable,
+    tld,
+    isIpAddress: isIpAddress(hostname),
+    isPunycode: hostname.includes('xn--'),
+    isShortener: URL_SHORTENERS.has(registrable) || URL_SHORTENERS.has(hostname),
+    suspiciousTld: HIGH_RISK_TLDS.has(tld),
+    hasCredentialMask: Boolean(parsed.username || parsed.password),
+    isInsecure: /^http:\/\//i.test(raw),
+    hasExplicitPort: Boolean(portMatch && portMatch[1] !== '80' && portMatch[1] !== '443'),
+    impersonatedBrand: impersonation?.brand,
+    impersonationKind: impersonation?.kind,
+  };
 }
 
 export function extractAndAnalyzeUrls(text: string): ExtractedUrl[] {
-  const matches = text.match(URL_REGEX) ?? [];
-  const unique = Array.from(new Set(matches)).slice(0, 15);
-  const results: ExtractedUrl[] = [];
-
-  for (const raw of unique) {
+  const urls: ExtractedUrl[] = [];
+  for (const candidate of extractUrlCandidates(text)) {
     try {
-      const parsed = new URL(raw);
-      const hostname = parsed.hostname.toLowerCase();
-      const tld = hostname.split('.').pop() ?? '';
-      const isIpAddress = /^(\d{1,3}\.){3}\d{1,3}$/.test(hostname) || hostname.includes(':');
-      const isPunycode = hostname.includes('xn--');
-      const isShortener = URL_SHORTENERS.has(hostname);
-      const suspiciousTld = SUSPICIOUS_TLDS.has(tld);
-      const hasCredentialMask = Boolean(parsed.username || parsed.password || raw.includes('@'));
-      const impersonatedBrand = detectBrandImpersonation(hostname);
-
-      results.push({
-        raw,
-        hostname,
-        isIpAddress,
-        isPunycode,
-        isShortener,
-        suspiciousTld,
-        hasCredentialMask,
-        impersonatedBrand,
-      });
+      urls.push(analyzeUrl(candidate));
     } catch {
-      // Ignore malformed URLs
+      // Not a parseable URL — ignore rather than fail the whole analysis.
     }
   }
-
-  return results;
+  return urls;
 }
 
-export function runEdgeForensics(
-  content: string,
-  channel: ContentChannel = 'auto'
-): ScamAnalysisResult {
-  const start = Date.now();
-  const normalized = content.trim();
-  const signals: ForensicSignal[] = [];
-  let score = 0;
+/* ------------------------------------------------------------------------- */
+/* Signals                                                                   */
+/* ------------------------------------------------------------------------- */
 
-  // 1. Obfuscation checks
-  if (ZERO_WIDTH_REGEX.test(normalized)) {
+function clampEvidence(value: string, limit = 140): string {
+  const compact = value.replace(/\s+/g, ' ').trim();
+  return compact.length > limit ? `${compact.slice(0, limit - 1)}…` : compact;
+}
+
+function obfuscationSignals(text: string): ForensicSignal[] {
+  const signals: ForensicSignal[] = [];
+
+  if (ZERO_WIDTH_REGEX.test(text)) {
+    const count = text.match(ZERO_WIDTH_COUNT_REGEX)?.length ?? 1;
     signals.push({
       id: 'obf-zero-width',
       category: 'obfuscation',
       severity: 'high',
-      title: 'Hidden zero-width characters detected',
-      evidence: 'Invisible Unicode characters embedded in text',
-      explanation: 'Attackers insert invisible characters to bypass spam filters while appearing normal to humans.',
-      scoreImpact: 20,
+      title: 'Invisible zero-width characters',
+      evidence: `${count} hidden character${count === 1 ? '' : 's'}`,
+      explanation:
+        'Invisible Unicode characters are inserted to slip past spam filters while the message looks normal to you.',
+      scoreImpact: 18,
+      advice: 'Delete the message. Do not copy it into another app or form.',
     });
-    score += 20;
   }
 
-  if (CYRILLIC_REGEX.test(normalized) && /[a-zA-Z]/.test(normalized)) {
+  if (BIDI_REGEX.test(text)) {
     signals.push({
-      id: 'obf-homoglyph',
+      id: 'obf-bidi',
+      category: 'obfuscation',
+      severity: 'critical',
+      title: 'Text-direction override characters',
+      evidence: 'Unicode bidi control characters',
+      explanation:
+        'Direction overrides can visually reverse part of a filename or link so the extension you read is not the one that opens.',
+      scoreImpact: 30,
+      advice: 'Do not open any attachment or link in this message.',
+    });
+  }
+
+  if (TAG_CHARS_REGEX.test(text)) {
+    signals.push({
+      id: 'obf-tag-chars',
+      category: 'obfuscation',
+      severity: 'critical',
+      title: 'Unicode tag characters (ASCII smuggling)',
+      evidence: 'Characters from the U+E0000 block',
+      explanation:
+        'Tag characters are invisible to you but can carry hidden instructions that an AI assistant or filter will read.',
+      scoreImpact: 32,
+      advice: 'Treat this message as hostile. Do not paste it into any AI tool.',
+    });
+  }
+
+  const hasLatin = LATIN_REGEX.test(text);
+  const hasCyrillic = CYRILLIC_REGEX.test(text);
+  const hasGreek = GREEK_REGEX.test(text);
+  if (hasLatin && (hasCyrillic || hasGreek)) {
+    signals.push({
+      id: 'obf-mixed-script',
       category: 'obfuscation',
       severity: 'high',
-      title: 'Mixed-script homoglyph characters',
-      evidence: 'Cyrillic characters mixed with Latin text',
-      explanation: 'Lookalike characters from different alphabets are used to spoof trusted brand names or domains.',
-      scoreImpact: 25,
+      title: 'Mixed-alphabet homoglyphs',
+      evidence: hasCyrillic ? 'Cyrillic letters mixed into Latin text' : 'Greek letters mixed into Latin text',
+      explanation:
+        'Lookalike letters from another alphabet are used to spoof a trusted brand name so it survives visual inspection.',
+      scoreImpact: 22,
+      advice: 'Compare the sender and domain letter-by-letter, or reach the company through its official app.',
     });
-    score += 25;
   }
 
-  // 2. URL forensics
-  const urls = extractAndAnalyzeUrls(normalized);
-  for (const u of urls) {
-    if (u.impersonatedBrand) {
+  return signals;
+}
+
+function urlSignals(urls: ExtractedUrl[]): ForensicSignal[] {
+  const signals: ForensicSignal[] = [];
+
+  urls.forEach((url, index) => {
+    const id = (suffix: string) => `url-${index}-${suffix}`;
+
+    if (url.impersonatedBrand) {
+      const kind = url.impersonationKind;
+      const weight = kind === 'brand-with-lure' ? 28 : 36;
       signals.push({
-        id: `url-brand-${u.hostname}`,
+        id: id('brand'),
         category: 'impersonation',
-        severity: 'critical',
-        title: `Possible ${u.impersonatedBrand} lookalike domain`,
-        evidence: u.hostname,
-        explanation: `The domain "${u.hostname}" resembles ${u.impersonatedBrand} but is not an official ${u.impersonatedBrand} domain.`,
-        scoreImpact: 35,
+        severity: severityForWeight(weight),
+        title: `Lookalike ${url.impersonatedBrand} domain`,
+        evidence: url.hostname,
+        explanation:
+          kind === 'brand-in-subdomain'
+            ? `"${url.hostname}" places the ${url.impersonatedBrand} name in a subdomain, but the real domain after the last dot is "${url.registrableDomain}".`
+            : `"${url.registrableDomain}" imitates ${url.impersonatedBrand} but is not an official ${url.impersonatedBrand} domain.`,
+        scoreImpact: weight,
+        advice: `Reach ${url.impersonatedBrand} by typing its address yourself or opening its app.`,
       });
-      score += 35;
     }
-    if (u.isPunycode) {
+
+    if (url.isPunycode) {
+      const decoded = url.hostname
+        .split('.')
+        .map((label) => (label.startsWith('xn--') ? decodePunycode(label) ?? label : label))
+        .join('.');
+      const spoofsBrand = detectImpersonation(decoded)?.brand;
       signals.push({
-        id: `url-punycode-${u.hostname}`,
+        id: id('punycode'),
+        category: 'url',
+        severity: spoofsBrand ? 'critical' : 'high',
+        title: 'Internationalised (Punycode) domain',
+        evidence: spoofsBrand ? `${url.hostname} → ${decoded}` : url.hostname,
+        explanation: spoofsBrand
+          ? `The encoded domain decodes to "${decoded}", which imitates ${spoofsBrand}.`
+          : 'Punycode (xn--) domains let non-Latin letters render as Latin ones, so the address you see is not the address you visit.',
+        scoreImpact: spoofsBrand ? 30 : 20,
+        advice: 'Do not sign in. Type the official domain yourself instead.',
+      });
+    }
+
+    if (url.isIpAddress) {
+      signals.push({
+        id: id('ip'),
         category: 'url',
         severity: 'high',
-        title: 'Internationalized (Punycode) domain',
-        evidence: u.hostname,
-        explanation: 'Punycode domains (xn--) can disguise lookalike characters as trusted websites.',
-        scoreImpact: 25,
+        title: 'Raw IP address link',
+        evidence: url.hostname,
+        explanation:
+          'Legitimate companies publish domain names, not bare IP addresses. IP links are used to dodge domain blocklists.',
+        scoreImpact: 20,
+        advice: 'Do not open the link.',
       });
-      score += 25;
     }
-    if (u.isIpAddress) {
+
+    if (url.hasCredentialMask) {
       signals.push({
-        id: `url-ip-${u.hostname}`,
-        category: 'url',
-        severity: 'high',
-        title: 'Direct IP address link',
-        evidence: u.raw,
-        explanation: 'Legitimate services rarely ask users to sign in or pay via a raw IP address.',
-        scoreImpact: 25,
-      });
-      score += 25;
-    }
-    if (u.hasCredentialMask) {
-      signals.push({
-        id: `url-mask-${u.hostname}`,
+        id: id('mask'),
         category: 'url',
         severity: 'critical',
-        title: 'Credential-masking "@" in URL',
-        evidence: u.raw,
-        explanation: 'Browsers ignore text before "@" in a URL, redirecting you to a different destination than it appears.',
-        scoreImpact: 35,
+        title: 'Credentials hidden inside the link',
+        evidence: maskUrl(url.raw),
+        explanation:
+          'Everything before "@" in a URL is ignored by the browser, so this link actually goes to a different site than it appears to.',
+        scoreImpact: 34,
+        advice: 'Never trust the first part of an @-link. Report it and delete the message.',
       });
-      score += 35;
     }
-    if (u.suspiciousTld) {
+
+    if (url.suspiciousTld) {
       signals.push({
-        id: `url-tld-${u.hostname}`,
+        id: id('tld'),
         category: 'url',
         severity: 'medium',
-        title: 'High-risk top-level domain',
-        evidence: u.hostname,
-        explanation: 'This domain uses a TLD frequently abused in disposable phishing campaigns.',
-        scoreImpact: 14,
+        title: `High-abuse domain ending (.${url.tld})`,
+        evidence: url.hostname,
+        explanation:
+          'Cheap or free TLDs are heavily used for throwaway phishing sites because they cost nothing to abandon.',
+        scoreImpact: 12,
+        advice: 'Treat the link as untrusted unless the sender is independently verified.',
       });
-      score += 14;
     }
-    if (u.isShortener) {
+
+    if (url.isShortener) {
       signals.push({
-        id: `url-short-${u.hostname}`,
+        id: id('shortener'),
         category: 'url',
         severity: 'low',
-        title: 'Shortened URL hides destination',
-        evidence: u.raw,
-        explanation: 'URL shorteners conceal the true destination until clicked.',
-        scoreImpact: 10,
+        title: 'Shortened link hides the destination',
+        evidence: url.registrableDomain,
+        explanation:
+          'A shortener conceals the real destination until the moment you click, which is how blocked domains get delivered.',
+        scoreImpact: 8,
+        advice: 'Expand the link with a link-preview tool before clicking, or don’t click at all.',
       });
-      score += 10;
     }
+
+    if (url.hasExplicitPort) {
+      signals.push({
+        id: id('port'),
+        category: 'url',
+        severity: 'medium',
+        title: 'Non-standard network port',
+        evidence: url.hostname,
+        explanation:
+          'Consumer login and payment pages run on standard ports. An explicit odd port usually means a hobby server or a proxy.',
+        scoreImpact: 10,
+        advice: 'Do not enter any details on this page.',
+      });
+    }
+
+    if (url.isInsecure) {
+      signals.push({
+        id: id('http'),
+        category: 'url',
+        severity: 'low',
+        title: 'Unencrypted http:// link',
+        evidence: url.hostname,
+        explanation:
+          'Traffic to an http:// page is not encrypted, so anything you type can be read or modified in transit.',
+        scoreImpact: 7,
+        advice: 'Only enter information on pages that show https:// and a valid certificate.',
+      });
+    }
+  });
+
+  return signals;
+}
+
+function contentSignals(text: string): ForensicSignal[] {
+  const signals: ForensicSignal[] = [];
+
+  for (const rule of ALL_RULES) {
+    const match = rule.pattern.exec(text);
+    if (!match) continue;
+    signals.push({
+      id: `rule-${rule.id}`,
+      category: rule.category,
+      severity: severityForWeight(rule.weight),
+      title: rule.title,
+      evidence: clampEvidence(match[0]),
+      explanation: rule.explanation,
+      scoreImpact: rule.weight,
+      advice: rule.advice,
+    });
   }
 
-  // 3. Psychological & content patterns
-  const matchPatterns = (
-    patterns: Array<{ pattern: RegExp; label: string; weight: number }>,
-    category: ForensicSignal['category'],
-    explanation: string
-  ) => {
-    for (const item of patterns) {
-      const match = normalized.match(item.pattern);
-      if (match) {
-        signals.push({
-          id: `${category}-${item.label.toLowerCase().replace(/\s+/g, '-')}`,
-          category,
-          severity: item.weight >= 30 ? 'critical' : item.weight >= 20 ? 'high' : 'medium',
-          title: item.label,
-          evidence: match[0],
-          explanation,
-          scoreImpact: item.weight,
-        });
-        score += item.weight;
-      }
-    }
-  };
+  // Enrichment-only signals: no score, but useful context for the reader.
+  const email = EMAIL_REGEX.exec(text);
+  if (email) {
+    signals.push({
+      id: 'ctx-email',
+      category: 'contact',
+      severity: 'low',
+      title: 'Reply-to address shown in the message',
+      evidence: clampEvidence(email[0]),
+      explanation:
+        'Check the full address, not the display name. Attackers register lookalike mailboxes that render identically.',
+      scoreImpact: 0,
+      advice: 'Compare the domain after "@" against the company’s real domain.',
+    });
+  }
 
-  matchPatterns(
-    URGENCY_PATTERNS,
-    'urgency',
-    'Scammers manufacture urgency or fear so you act before verifying.'
-  );
-  matchPatterns(
-    CREDENTIAL_PATTERNS,
-    'credential',
-    'Legitimate organizations never ask for passwords, 2FA codes, or seed phrases via messages.'
-  );
-  matchPatterns(
-    FINANCIAL_PATTERNS,
-    'financial',
-    'Requests for gift cards, crypto, wire transfers, or guaranteed returns are classic fraud indicators.'
-  );
+  const phone = PHONE_REGEX.exec(text);
+  if (phone) {
+    signals.push({
+      id: 'ctx-phone',
+      category: 'contact',
+      severity: 'low',
+      title: 'Phone number in the message',
+      evidence: clampEvidence(phone[0]),
+      explanation:
+        'A number printed in the message reaches whoever wrote the message — not necessarily the company named.',
+      scoreImpact: 0,
+      advice: 'Find the number on the official website instead of using the one supplied.',
+    });
+  }
 
-  // Clamp score
-  const riskScore = Math.min(100, Math.max(0, score));
-  const verdict: RiskVerdict =
-    riskScore >= 60 ? 'scam' : riskScore >= 25 ? 'suspicious' : 'safe';
-
-  const scamType = inferScamType(signals, channel);
-  const summary = buildSummary(verdict, riskScore, signals);
-  const actionableSteps = buildActionableSteps(verdict, signals, urls);
-
-  return {
-    verdict,
-    riskScore,
-    confidence: signals.length >= 2 ? 'high' : signals.length === 1 ? 'medium' : 'low',
-    scamType,
-    summary,
-    signals,
-    urls,
-    actionableSteps,
-    safeReplyDraft:
-      verdict !== 'safe'
-        ? 'I do not verify account or payment details through links or messages. I will contact the organization directly using their official website or phone number.'
-        : undefined,
-    engine: 'edge-forensics',
-    latencyMs: Math.max(1, Date.now() - start),
-  };
+  return signals;
 }
 
-function inferScamType(signals: ForensicSignal[], channel: ContentChannel): string {
-  if (signals.some((s) => s.category === 'credential')) return 'Credential Phishing';
-  if (signals.some((s) => s.category === 'impersonation')) return 'Brand Impersonation';
-  if (signals.some((s) => s.category === 'financial')) return 'Financial / Advance-Fee Fraud';
-  if (signals.some((s) => s.category === 'urgency')) return 'Social Engineering / Urgency Lure';
-  if (signals.length === 0) return channel === 'url' ? 'Clean URL Structure' : 'No Obvious Scam Signals';
-  return 'Suspicious Communication';
+/* ------------------------------------------------------------------------- */
+/* Scoring                                                                   */
+/* ------------------------------------------------------------------------- */
+
+export function scoreToVerdict(score: number): RiskVerdict {
+  if (score >= VERDICT_SCAM_AT) return 'scam';
+  if (score >= VERDICT_SUSPICIOUS_AT) return 'suspicious';
+  return 'safe';
 }
 
-function buildSummary(verdict: RiskVerdict, score: number, signals: ForensicSignal[]): string {
+/**
+ * Score thresholds alone would let a single critical finding (a seed-phrase
+ * request, a gift-card demand) sit in "suspicious". Hard evidence decides the
+ * verdict; the score is then lifted so the number never contradicts the label.
+ */
+export function resolveVerdict(score: number, signals: ForensicSignal[]): RiskVerdict {
+  const critical = signals.filter((s) => s.severity === 'critical' && s.scoreImpact > 0).length;
+  const high = signals.filter((s) => s.severity === 'high' && s.scoreImpact > 0).length;
+
+  if (critical >= 1) return 'scam';
+
+  const base = scoreToVerdict(score);
+  if (base === 'safe' && high >= 3) return 'suspicious';
+  return base;
+}
+
+function dedupeSignals(signals: ForensicSignal[]): ForensicSignal[] {
+  const byId = new Map<string, ForensicSignal>();
+  for (const signal of signals) {
+    const existing = byId.get(signal.id);
+    if (!existing || signal.scoreImpact > existing.scoreImpact) byId.set(signal.id, signal);
+  }
+  return [...byId.values()];
+}
+
+function computeScore(signals: ForensicSignal[]): number {
+  const used: Record<SignalCategory, number> = {
+    obfuscation: 0,
+    url: 0,
+    impersonation: 0,
+    credential: 0,
+    financial: 0,
+    urgency: 0,
+    delivery: 0,
+    contact: 0,
+  };
+
+  for (const signal of signals) {
+    const cap = CATEGORY_CAPS[signal.category];
+    used[signal.category] = Math.min(cap, used[signal.category] + signal.scoreImpact);
+  }
+
+  const total = Object.values(used).reduce((sum, value) => sum + value, 0);
+  return Math.min(100, Math.max(0, Math.round(total)));
+}
+
+/**
+ * The distilled model is a second, independent opinion. It may nudge the score
+ * inside a tier and promote a borderline case, but it can never condemn clean
+ * text on its own and can never cross from "suspicious" to "scam" unless it is
+ * very confident. Hard rule evidence always wins.
+ */
+function modelLift(modelScore: number, signalCount: number): number {
+  if (signalCount === 0) return 0;
+  const delta = Math.round((modelScore - 50) / 6.25);
+  return Math.max(-4, Math.min(8, delta));
+}
+
+function computeConfidence(verdict: RiskVerdict, signals: ForensicSignal[]): 'high' | 'medium' | 'low' {
+  const strong = signals.filter((s) => s.severity === 'critical' || s.severity === 'high');
+  const categories = new Set(strong.map((s) => s.category));
+
   if (verdict === 'scam') {
-    return `High-risk scam indicators detected (${score}/100). Found ${signals.length} forensic red flag${signals.length === 1 ? '' : 's'} including ${signals[0]?.title.toLowerCase() ?? 'suspicious patterns'}. Do not click links, reply, or send money.`;
+    if (categories.size >= 2) return 'high';
+    return strong.some((s) => s.severity === 'critical') ? 'high' : 'medium';
   }
   if (verdict === 'suspicious') {
-    return `Proceed with caution (${score}/100). Detected ${signals.length} warning signal${signals.length === 1 ? '' : 's'} that warrant independent verification before taking action.`;
+    return categories.size >= 2 ? 'medium' : 'low';
   }
-  return `No obvious automated scam markers were found (${score}/100). Always verify the sender independently if unexpected.`;
+  return strong.length === 0 ? 'high' : 'medium';
+}
+
+/* ------------------------------------------------------------------------- */
+/* Narrative                                                                 */
+/* ------------------------------------------------------------------------- */
+
+function inferScamType(signals: ForensicSignal[], urls: ExtractedUrl[]): string {
+  const has = (id: string) => signals.some((s) => s.id === `rule-${id}`);
+
+  if (has('seed-phrase')) return 'Crypto Wallet Theft';
+  if (has('otp-share') || has('verify-identity') || has('password-request')) {
+    return 'Credential Phishing';
+  }
+  if (has('gift-card-code') || has('gift-card-buy') || has('fake-check') || has('prize-lure') || has('guaranteed-return') || has('overpayment')) {
+    return 'Financial Fraud';
+  }
+  if (urls.some((u) => u.impersonatedBrand)) return 'Brand Impersonation';
+  if (has('parcel-held') || has('redelivery-fee')) return 'Delivery Smishing';
+  if (has('remote-access') || has('tech-support')) return 'Tech-Support Scam';
+  if (has('investment-pitch') || has('off-platform')) return 'Investment / Relationship Fraud';
+  if (has('too-good-job') || has('fake-check')) return 'Job-Offer Scam';
+  if (signals.some((s) => s.category === 'urgency')) return 'Social Engineering';
+  return signals.length === 0 ? 'No Obvious Scam Signals' : 'Suspicious Communication';
+}
+
+function buildSummary(
+  verdict: RiskVerdict,
+  score: number,
+  signals: ForensicSignal[],
+  urls: ExtractedUrl[]
+): string {
+  const ranked = [...signals]
+    .filter((s) => s.scoreImpact > 0)
+    .sort((a, b) => b.scoreImpact - a.scoreImpact);
+  const first = ranked[0];
+  const second = ranked[1];
+
+  const lead = first ? first.title.toLowerCase() : 'unusual phrasing';
+  const tail = second ? ` and ${second.title.toLowerCase()}` : '';
+
+  if (verdict === 'scam') {
+    return `Very likely a scam (${score}/100). The message combines ${lead}${tail}${
+      urls.some((u) => u.impersonatedBrand) ? ' with a domain that imitates a real brand' : ''
+    }. Do not click, reply, or send money.`;
+  }
+
+  if (verdict === 'suspicious') {
+    return `Treat this with caution (${score}/100). It shows ${lead}${tail}, and those are the tactics used to rush you into a bad decision. Verify the sender through a channel you choose.`;
+  }
+
+  return `No obvious automated scam markers (${score}/100). ${
+    urls.length > 0
+      ? 'The links present do not match known impersonation or obfuscation patterns.'
+      : 'Nothing in the text matched a known fraud pattern.'
+  } An unexpected message can still be fraudulent, so confirm it independently before acting.`;
 }
 
 function buildActionableSteps(
   verdict: RiskVerdict,
   signals: ForensicSignal[],
-  urls: ExtractedUrl[]
+  urls: ExtractedUrl[],
+  channel: ContentChannel
 ): string[] {
+  const has = (id: string) => signals.some((s) => s.id === `rule-${id}` || s.id === id);
+  const hasCategory = (category: SignalCategory) => signals.some((s) => s.category === category);
+
   if (verdict === 'safe') {
     return [
-      'Even with a low risk score, confirm unexpected requests through a known official channel.',
-      'Check the sender’s full email address or phone number before sharing any personal details.',
+      'Confirm unexpected requests through a channel you initiate — the company’s app or a number you look up.',
+      'Check the sender’s full address or number, not the display name.',
+      channel === 'url'
+        ? 'Confirm the domain is spelled exactly as the official site before you sign in.'
+        : 'Never share passwords, one-time codes, or seed phrases, even with someone who seems official.',
     ];
   }
 
   const steps: string[] = [
-    'Do not click any links, download attachments, or call phone numbers listed in this message.',
+    'Do not click links, open attachments, or call numbers that appear in this message.',
   ];
 
-  if (signals.some((s) => s.category === 'impersonation' || s.category === 'credential')) {
-    steps.push('Open a new browser tab and type the official company website yourself to check your account.');
+  if (has('seed-phrase') || has('otp-share') || has('password-request') || has('verify-identity')) {
+    steps.push(
+      'Sign in only by opening the company’s app or typing its address yourself. If you already entered a password or code, change it now and enable 2FA.'
+    );
   }
-  if (signals.some((s) => s.category === 'financial')) {
-    steps.push('Never pay with gift cards, wire transfers, or cryptocurrency for unexpected fees or prizes.');
-  }
-  if (urls.length > 0) {
-    steps.push('If you already clicked a link and entered a password, change that password immediately and enable 2FA.');
-  }
-  steps.push('Block the sender and report the message to your email/SMS provider or FTC (reportfraud.ftc.gov).');
 
-  return steps;
+  if (has('remote-access')) {
+    steps.push('Uninstall any remote-access app you were asked to install and run a malware scan.');
+  }
+
+  if (hasCategory('financial')) {
+    steps.push('Send no money by gift card, wire, Zelle, or crypto — those payments cannot be reversed.');
+  }
+
+  if (urls.some((u) => u.hasCredentialMask || u.isPunycode || u.impersonatedBrand)) {
+    steps.push('If you already opened the link, close it, clear the tab, and watch your accounts for unfamiliar activity.');
+  }
+
+  steps.push('Block the sender, then report it — forward SMS to 7726, or file at reportfraud.ftc.gov.');
+
+  return steps.slice(0, 6);
+}
+
+function buildReplyDraft(scamType: string): string {
+  if (scamType === 'Investment / Relationship Fraud') {
+    return 'I do not send money or share account access with people I have not met in person. Please do not contact me again.';
+  }
+  if (scamType === 'Job-Offer Scam') {
+    return 'I do not pay for equipment or deposit checks from employers. Please share your company’s official careers page instead.';
+  }
+  return 'I do not verify account or payment details through links or messages. I will contact the organization directly using its official website or phone number.';
+}
+
+/* ------------------------------------------------------------------------- */
+/* Entry point                                                               */
+/* ------------------------------------------------------------------------- */
+
+export function runEdgeForensics(
+  content: string,
+  channel: ContentChannel = 'auto'
+): ScamAnalysisResult {
+  const startedAt = Date.now();
+  const text = content.trim();
+
+  const urls = extractAndAnalyzeUrls(text);
+
+  const signals = dedupeSignals([
+    ...obfuscationSignals(text),
+    ...urlSignals(urls),
+    ...contentSignals(text),
+  ]);
+
+  const model = classifyText(text);
+  const rawScore = computeScore(signals);
+
+  const lift = modelLift(model.modelScore, signals.length);
+  let adjustedScore = Math.min(100, Math.max(0, rawScore + lift));
+
+  // A confident model may tip a borderline case over the line; an unsure one
+  // may not. Critical rule evidence is untouched by this and always decides.
+  if (resolveVerdict(rawScore, signals) !== 'scam' && adjustedScore >= VERDICT_SCAM_AT && model.modelScore < 88) {
+    adjustedScore = VERDICT_SCAM_AT - 1;
+  }
+
+  const verdict = resolveVerdict(adjustedScore, signals);
+
+  // Keep score and verdict consistent: a forced verdict lifts the score floor.
+  const riskScore =
+    verdict === 'scam'
+      ? Math.max(adjustedScore, VERDICT_SCAM_AT)
+      : verdict === 'suspicious'
+        ? Math.max(adjustedScore, VERDICT_SUSPICIOUS_AT)
+        : adjustedScore;
+
+  const scamType = verdict === 'safe' ? 'No Obvious Scam Signals' : inferScamType(signals, urls);
+  const playbook = fingerprintAttack(signals, urls);
+
+  const ordered = [...signals].sort((a, b) => {
+    if (b.scoreImpact !== a.scoreImpact) return b.scoreImpact - a.scoreImpact;
+    return a.id.localeCompare(b.id);
+  });
+
+  return {
+    verdict,
+    riskScore,
+    confidence: computeConfidence(verdict, ordered),
+    scamType,
+    summary: buildSummary(verdict, riskScore, ordered, urls),
+    signals: ordered,
+    urls,
+    actionableSteps: buildActionableSteps(verdict, ordered, urls, channel),
+    safeReplyDraft: verdict === 'safe' ? undefined : buildReplyDraft(scamType),
+    engine: 'edge-forensics',
+    latencyMs: Math.max(1, Date.now() - startedAt),
+    engineVersion: ENGINE_VERSION,
+    modelScore: model.modelScore,
+    modelConfidence: model.confidence,
+    modelVersion: model.modelVersion,
+    playbook: playbook.tactics.length > 0 ? playbook : undefined,
+  };
+}
+
+/** Exported for tests. */
+export function topRules(text: string): PatternRule[] {
+  return ALL_RULES.filter((rule) => rule.pattern.test(text));
 }
