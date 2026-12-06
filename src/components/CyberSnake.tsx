@@ -62,7 +62,21 @@ export function CyberSnake() {
     const cur = dirRef.current;
     if (cur.x + next.x === 0 && cur.y + next.y === 0) return;
     dirRef.current = next;
-    if (!running) setRunning(true);
+    const snake = snakeRef.current;
+    const head = snake[0]!;
+    const moved = {
+      x: Math.max(0, Math.min(GRID - 1, head.x + next.x)),
+      y: Math.max(0, Math.min(GRID - 1, head.y + next.y)),
+    };
+    const nextSnake = [moved, ...snake];
+    if (moved.x === foodRef.current.x && moved.y === foodRef.current.y) {
+      setScore((s) => s + 10);
+      foodRef.current = randomFood(nextSnake);
+    } else {
+      nextSnake.pop();
+    }
+    snakeRef.current = nextSnake;
+    setRunning((r) => !r);
   }
 
   function stepTowardFood() {
@@ -179,7 +193,7 @@ export function CyberSnake() {
     };
 
     draw();
-  }, [score, wins, gameOver, won]);
+  }, [score, wins, gameOver, won, running]);
 
   return (
     <div className="workspace-grid">
