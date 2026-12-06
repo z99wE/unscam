@@ -109,7 +109,7 @@ export const CREDENTIAL_RULES: PatternRule[] = [
   ),
   rule(
     'otp-share',
-    /\b(?:(?:one[- ]?time|verification|security|2fa|authentication)\s+(?:pass)?code|otp)\b[\s\S]{0,60}\b(?:share|send|reply|forward|tell|give|read\s+out|enter)\b/i,
+    /\b(?:(?:one[- ]?time|verification|security|2fa|authentication)\s+(?:pass)?code|otp)\b[\s\S]{0,60}\b(?<!do\s+not\s)(?<!don't\s)(?<!don['’]t\s)(?<!never\s)(?:share|send|reply|forward|tell|give|read\s+out)\b/i,
     'Two-factor code request',
     'credential',
     32,

@@ -47,6 +47,24 @@ describe('URL extraction', () => {
 });
 
 describe('runEdgeForensics — scam detection', () => {
+
+  it('does not flag a legitimate OTP warning message as a scam', () => {
+    const result = runEdgeForensics(
+      'Your OTP is 482913. Do not share this with anyone. Valid for 10 minutes.',
+      'sms'
+    );
+    expect(result.verdict).not.toBe('scam');
+    expect(result.signals.some((s) => s.id === 'rule-otp-share')).toBe(false);
+  });
+
+  it('still flags a real OTP theft request', () => {
+    const result = runEdgeForensics(
+      'Your OTP is 123456. Please share it with support to verify your account now.',
+      'sms'
+    );
+    expect(result.signals.some((s) => s.id === 'rule-otp-share')).toBe(true);
+  });
+
   it('flags a bank smishing message as a scam with an impersonation signal', () => {
     const result = runEdgeForensics(
       'URGENT: Your Chase account has been suspended. Verify your identity within 24 hours at https://chase-verify-secure.xyz/login',
