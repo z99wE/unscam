@@ -8,7 +8,6 @@ interface Env {
 
 const MAX_CONTENT_LENGTH = 10_000;
 const MAX_BODY_BYTES = 60_000;
-const DEFAULT_RATE_LIMIT = 60;
 
 const VALID_CHANNELS = new Set<ContentChannel>(['auto', 'sms', 'email', 'url', 'offer']);
 
@@ -25,49 +24,56 @@ function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, 
   });
 }
 
+/* ------------------------------------------------------------------------- */
+/* Abuse and cost controls                                                   */
+/* ------------------------------------------------------------------------- */
+
+interface HitWindow {
+  times: number[];
+  blockedUntil?: number;
+}
+
+/**
+ * Lightweight per-isolate bot guard (free-tier friendly).
+ * Normal users can analyze multiple messages. Rate limiting kicks in when
+ * behavior looks suspicious (rapid burst from same IP), not for ordinary use.
+ */
+const hits = new Map<string, HitWindow>();
+
 function readLimit(raw: string | undefined, fallback: number): number {
   const parsed = Number(raw);
   return Number.isFinite(parsed) && parsed > 0 ? Math.min(600, Math.floor(parsed)) : fallback;
 }
 
-/* ------------------------------------------------------------------------- */
-/* Abuse and cost controls                                                   */
-/* ------------------------------------------------------------------------- */
-
-interface TokenBucket {
-  tokens: number;
-  updated: number;
-}
-
-/**
- * Per-isolate token bucket. This is a cost guard, not a security boundary:
- * Cloudflare may run several isolates, but the effect is still to stop a
- * single client from burning the endpoint in a loop. Durable rate limiting is
- * deliberately avoided so the project stays inside the free tier.
- */
-const buckets = new Map<string, TokenBucket>();
-
-function takeToken(scope: string, clientId: string, limit: number): { ok: boolean; remaining: number; retryAfter: number } {
-  const key = `${scope}:${clientId}`;
+function checkRateLimit(clientId: string, configuredLimit?: string): { ok: boolean; retryAfter: number; suspicious: boolean } {
   const now = Date.now();
-  const bucket = buckets.get(key) ?? { tokens: limit, updated: now };
-  const refill = ((now - bucket.updated) / 60_000) * limit;
-  const tokens = Math.min(limit, bucket.tokens + refill);
+  const windowMs = 60_000;
+  const burstMs = 10_000;
+  const maxPerMinute = readLimit(configuredLimit, 60); // generous default for normal use
+  const maxBurst = Math.min(maxPerMinute, 12);         // rapid-fire burst = suspicious bot
+  const blockMs = 30_000;
 
-  if (tokens < 1) {
-    buckets.set(key, { tokens, updated: now });
-    return { ok: false, remaining: 0, retryAfter: Math.max(1, Math.ceil(((1 - tokens) / limit) * 60)) };
+  const rec = hits.get(clientId) ?? { times: [] };
+  if (rec.blockedUntil && rec.blockedUntil > now) {
+    return { ok: false, retryAfter: Math.max(1, Math.ceil((rec.blockedUntil - now) / 1000)), suspicious: true };
   }
-
-  buckets.set(key, { tokens: tokens - 1, updated: now });
-
-  if (buckets.size > 5000) {
-    for (const [entryKey, entry] of buckets) {
-      if (now - entry.updated > 120_000) buckets.delete(entryKey);
+  rec.times = rec.times.filter((t) => now - t < windowMs);
+  const burstCount = rec.times.filter((t) => now - t < burstMs).length;
+  const suspicious = burstCount >= maxBurst || rec.times.length >= maxPerMinute;
+  if (suspicious) {
+    rec.blockedUntil = now + blockMs;
+    hits.set(clientId, rec);
+    return { ok: false, retryAfter: Math.ceil(blockMs / 1000), suspicious: true };
+  }
+  rec.times.push(now);
+  hits.set(clientId, rec);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) {
+      const last = v.times[v.times.length - 1] ?? 0;
+      if (now - last > 120_000 && (!v.blockedUntil || v.blockedUntil < now)) hits.delete(k);
     }
   }
-
-  return { ok: true, remaining: Math.floor(tokens - 1), retryAfter: 0 };
+  return { ok: true, retryAfter: 0, suspicious: false };
 }
 
 function clientIdOf(request: Request): string {
@@ -75,13 +81,6 @@ function clientIdOf(request: Request): string {
   if (connecting) return connecting.slice(0, 64);
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return forwarded ? forwarded.slice(0, 64) : 'anonymous';
-}
-
-function rateHeadersFor(limit: number, remaining: number): Record<string, string> {
-  return {
-    'X-RateLimit-Limit': String(limit),
-    'X-RateLimit-Remaining': String(Math.max(0, remaining)),
-  };
 }
 
 /**
@@ -127,12 +126,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const clientId = clientIdOf(request);
-  const generalLimit = readLimit(env.RATE_LIMIT_PER_MINUTE, DEFAULT_RATE_LIMIT);
-  const general = takeToken('all', clientId, generalLimit);
-  if (!general.ok) {
-    return jsonResponse({ error: 'Too many checks. Please wait a moment and try again.' }, 429, {
-      'Retry-After': String(general.retryAfter),
-    });
+  const rate = checkRateLimit(clientId, env.RATE_LIMIT_PER_MINUTE);
+  if (!rate.ok) {
+    return jsonResponse(
+      { error: 'Too many checks from this connection. Please wait a moment and try again.' },
+      429,
+      { 'Retry-After': String(rate.retryAfter) }
+    );
   }
 
   const startedAt = Date.now();
@@ -204,5 +204,5 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     ],
   };
 
-  return jsonResponse(result, 200, rateHeadersFor(generalLimit, general.remaining));
+  return jsonResponse(result, 200);
 };
