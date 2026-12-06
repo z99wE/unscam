@@ -23,11 +23,11 @@ export function CyberSnake() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [score, setScore] = useState(0);
   const [hearts, setHearts] = useState(MAX_HEARTS);
-  const [packets, setPackets] = useState(0);
+  const [wins, setWins] = useState(0);
   const [caseIdx, setCaseIdx] = useState(0);
-  const [quizOpen, setQuizOpen] = useState(false);
   const [quizGuess, setQuizGuess] = useState<'scam' | 'safe' | null>(null);
   const [gameOver, setGameOver] = useState(false);
+  const [won, setWon] = useState(false);
   const [running, setRunning] = useState(false);
 
   const dirRef = useRef<Point>({ x: 1, y: 0 });
@@ -49,16 +49,16 @@ export function CyberSnake() {
     foodRef.current = randomFood(snakeRef.current);
     setScore(0);
     setHearts(MAX_HEARTS);
-    setPackets(0);
+    setWins(0);
     setCaseIdx(0);
-    setQuizOpen(false);
     setQuizGuess(null);
     setGameOver(false);
-    setRunning(true);
+    setWon(false);
+    setRunning(false);
   }
 
   function setDirection(next: Point) {
-    if (quizOpen || gameOver) return;
+    if (gameOver || won) return;
     const cur = dirRef.current;
     if (cur.x + next.x === 0 && cur.y + next.y === 0) return;
     dirRef.current = next;
@@ -66,10 +66,18 @@ export function CyberSnake() {
   }
 
   function handleQuizAnswer(choice: 'scam' | 'safe') {
-    if (quizGuess !== null) return;
+    if (quizGuess !== null || gameOver || won) return;
     setQuizGuess(choice);
     if (choice === currentCase.label) {
       setScore((s) => s + 50);
+      setWins((w) => {
+        const nextW = w + 1;
+        if (nextW >= 5) {
+          setWon(true);
+          setRunning(false);
+        }
+        return nextW;
+      });
     } else {
       setHearts((h) => {
         const next = Math.max(0, h - 1);
@@ -82,16 +90,14 @@ export function CyberSnake() {
     }
   }
 
-  function resumeFromQuiz() {
-    setQuizOpen(false);
+  function nextQuestion() {
     setQuizGuess(null);
     setCaseIdx((i) => i + 1);
-    if (hearts > 0) setRunning(true);
   }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (quizOpen || gameOver) return;
+      if (gameOver || won) return;
       if (e.key === 'ArrowUp' || e.key === 'w') {
         e.preventDefault();
         setDirection({ x: 0, y: -1 });
@@ -108,7 +114,7 @@ export function CyberSnake() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [quizOpen, gameOver]);
+  }, [gameOver, won]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -143,7 +149,7 @@ export function CyberSnake() {
     };
 
     draw();
-    if (!running || gameOver || quizOpen) return;
+    if (!running || gameOver || won) return;
 
     const timer = setInterval(() => {
       const snake = snakeRef.current;
@@ -169,14 +175,6 @@ export function CyberSnake() {
       if (next.x === foodRef.current.x && next.y === foodRef.current.y) {
         setScore((s) => s + 10);
         foodRef.current = randomFood(nextSnake);
-        setPackets((p) => {
-          const nextP = p + 1;
-          if (nextP % 3 === 0) {
-            setRunning(false);
-            setQuizOpen(true);
-          }
-          return nextP;
-        });
       } else {
         nextSnake.pop();
       }
@@ -185,7 +183,7 @@ export function CyberSnake() {
     }, 240);
 
     return () => clearInterval(timer);
-  }, [running, gameOver, quizOpen]);
+  }, [running, gameOver, won]);
 
   return (
     <div className="workspace-grid">
@@ -212,16 +210,16 @@ export function CyberSnake() {
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 1, y: 0 })} aria-label="Right">→</button>
         </div>
 
-        {!running && !gameOver && !quizOpen && (
+        {!running && !gameOver && !won && (
           <button type="button" className="btn-primary" onClick={() => setRunning(true)}>
             Start Game
           </button>
         )}
 
-        {gameOver && (
+        {(gameOver || won) && (
           <div style={{ textAlign: 'center' }}>
             <p style={{ color: 'var(--gq-orange)', fontWeight: 600, margin: '0 0 10px' }}>
-              Game Over — Final Score: {score}
+              {won ? `You Won! Final Score: ${score}` : `Game Over — Final Score: ${score}`}
             </p>
             <button type="button" className="btn-primary" onClick={resetGame}>
               Play Again
@@ -231,61 +229,49 @@ export function CyberSnake() {
       </div>
 
       <div className="card-surface" aria-live="polite">
-        <span className="overline">SCAM CHECKPOINT</span>
-        {!quizOpen ? (
-          <div>
-            <h2 className="card-heading" style={{ color: '#ffffff' }}>
-              Collect 3 packets to unlock a scam quiz
-            </h2>
-            <p className="card-sub">
-              Use Arrow keys, WASD, or the D-pad. Every 3rd packet triggers a
-              scam-spotting checkpoint (+50 bonus points for right answers, -1 heart for misses).
-            </p>
-            <div className="sb-stat-pill" style={{ display: 'inline-block' }}>
-              PACKETS TO NEXT QUIZ: <strong>{3 - (packets % 3)}</strong>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <h2 className="card-heading" style={{ color: '#ffffff', fontSize: 20 }}>
-              Is this message a scam or safe?
-            </h2>
-            <p style={{ fontSize: 16, lineHeight: 1.5, color: '#ffffff', margin: '12px 0 20px' }}>
-              “{currentCase.text}”
-            </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <span className="overline" style={{ margin: 0 }}>SCAM QUIZ</span>
+          <div className="sb-stat-pill">WINS: <strong>{wins}/5</strong></div>
+        </div>
+        <div>
+          <h2 className="card-heading" style={{ color: '#ffffff', fontSize: 20 }}>
+            Is this message a scam or safe?
+          </h2>
+          <p style={{ fontSize: 16, lineHeight: 1.5, color: '#ffffff', margin: '12px 0 20px' }}>
+            “{currentCase.text}”
+          </p>
 
-            {quizGuess === null ? (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <button type="button" className="btn-primary" onClick={() => handleQuizAnswer('scam')}>
-                  It’s a scam
-                </button>
-                <button type="button" className="btn-secondary" onClick={() => handleQuizAnswer('safe')}>
-                  It’s safe
-                </button>
+          {quizGuess === null ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <button type="button" className="btn-primary" onClick={() => handleQuizAnswer('scam')}>
+                It’s a scam
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => handleQuizAnswer('safe')}>
+                It’s safe
+              </button>
+            </div>
+          ) : (
+            <div className="sb-reveal">
+              <div style={{ fontWeight: 600, fontSize: 15, color: quizGuess === currentCase.label ? '#e7f6ee' : 'var(--gq-orange)', marginBottom: 6 }}>
+                {quizGuess === currentCase.label ? 'Correct! +50 Bonus Points (+1 Win)' : 'Missed! -1 Heart'}
               </div>
-            ) : (
-              <div className="sb-reveal">
-                <div style={{ fontWeight: 600, fontSize: 15, color: quizGuess === currentCase.label ? '#e7f6ee' : 'var(--gq-orange)', marginBottom: 6 }}>
-                  {quizGuess === currentCase.label ? 'Correct! +50 Bonus Points' : 'Missed! -1 Heart'}
-                </div>
-                <div style={{ fontSize: 14, color: '#ffffff', marginBottom: 4 }}>
-                  <strong>Answer:</strong> {currentCase.label.toUpperCase()} • {currentCase.tactic}
-                </div>
-                <div style={{ fontSize: 14, color: 'var(--gq-ink-soft)', marginBottom: 4 }}>
-                  <strong>Why:</strong> {currentCase.reason}
-                </div>
-                <div style={{ fontSize: 14, color: 'var(--gq-ink-soft)', marginBottom: 16 }}>
-                  <strong>Safe move:</strong> {currentCase.action}
-                </div>
-                {!gameOver && (
-                  <button type="button" className="btn-primary" onClick={resumeFromQuiz}>
-                    Resume Snake
-                  </button>
-                )}
+              <div style={{ fontSize: 14, color: '#ffffff', marginBottom: 4 }}>
+                <strong>Answer:</strong> {currentCase.label.toUpperCase()} • {currentCase.tactic}
               </div>
-            )}
-          </div>
-        )}
+              <div style={{ fontSize: 14, color: 'var(--gq-ink-soft)', marginBottom: 4 }}>
+                <strong>Why:</strong> {currentCase.reason}
+              </div>
+              <div style={{ fontSize: 14, color: 'var(--gq-ink-soft)', marginBottom: 16 }}>
+                <strong>Safe move:</strong> {currentCase.action}
+              </div>
+              {!gameOver && !won && (
+                <button type="button" className="btn-primary" onClick={nextQuestion}>
+                  Next Question
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
