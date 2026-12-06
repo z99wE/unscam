@@ -545,33 +545,38 @@ body {
   cursor: pointer;
 }
 
-/* Verdict */
+/* Verdict (Dark Glassmorphic Branded) */
 .verdict-banner {
   border-radius: var(--radius-md);
-  padding: 18px;
+  padding: 20px;
   margin-bottom: 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  backdrop-filter: blur(12px);
 }
 
 .verdict-safe {
-  background: var(--risk-safe-bg);
-  color: var(--risk-safe);
-  border: 1px solid rgba(15, 123, 76, 0.3);
+  background: rgba(15, 123, 76, 0.14);
+  color: #e7f6ee;
+  border: 1px solid rgba(15, 123, 76, 0.45);
 }
 
 .verdict-suspicious {
-  background: var(--risk-suspicious-bg);
-  color: var(--risk-suspicious);
-  border: 1px solid rgba(154, 91, 0, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .verdict-scam {
-  background: var(--risk-scam-bg);
-  color: var(--risk-scam);
-  border: 1px solid rgba(180, 35, 24, 0.3);
+  background: rgba(244, 62, 1, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(244, 62, 1, 0.55);
+}
+
+.verdict-scam .score-pill {
+  color: var(--gq-orange);
 }
 
 .score-pill {
