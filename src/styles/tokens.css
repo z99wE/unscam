@@ -847,21 +847,18 @@ body {
 
 .sb-shield-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 18px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--gq-hairline);
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 16px 16px 64px 64px;
+  border: 1.5px solid var(--gq-hairline);
   background: #050506;
 }
 
-@media (max-width: 640px) {
-  .sb-shield-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
 .sb-brick {
+  grid-column: span 2;
   height: 52px;
   border-radius: 6px;
   border: 1.5px dashed rgba(255, 255, 255, 0.22);
@@ -872,6 +869,16 @@ body {
   align-items: center;
   padding: 6px 4px;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sb-brick:nth-child(7) {
+  grid-column: 2 / span 2;
+  border-bottom-left-radius: 24px;
+}
+
+.sb-brick:nth-child(8) {
+  grid-column: 4 / span 2;
+  border-bottom-right-radius: 24px;
 }
 
 .sb-brick-filled {
