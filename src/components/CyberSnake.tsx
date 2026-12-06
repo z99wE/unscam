@@ -179,41 +179,7 @@ export function CyberSnake() {
     };
 
     draw();
-    if (!running || gameOver || won) return;
-
-    const timer = setInterval(() => {
-      const snake = snakeRef.current;
-      const head = snake[0]!;
-      const next: Point = {
-        x: head.x + dirRef.current.x,
-        y: head.y + dirRef.current.y,
-      };
-
-      if (
-        next.x < 0 ||
-        next.x >= GRID ||
-        next.y < 0 ||
-        next.y >= GRID ||
-        snake.some((s) => s.x === next.x && s.y === next.y)
-      ) {
-        setGameOver(true);
-        setRunning(false);
-        return;
-      }
-
-      const nextSnake = [next, ...snake];
-      if (next.x === foodRef.current.x && next.y === foodRef.current.y) {
-        setScore((s) => s + 10);
-        foodRef.current = randomFood(nextSnake);
-      } else {
-        nextSnake.pop();
-      }
-      snakeRef.current = nextSnake;
-      draw();
-    }, 240);
-
-    return () => clearInterval(timer);
-  }, [running, gameOver, won]);
+  }, [score, wins, gameOver, won]);
 
   return (
     <div className="workspace-grid">
@@ -239,12 +205,6 @@ export function CyberSnake() {
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: 1 })} aria-label="Down">↓</button>
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 1, y: 0 })} aria-label="Right">→</button>
         </div>
-
-        {!running && !gameOver && !won && (
-          <button type="button" className="btn-primary" onClick={() => setRunning(true)}>
-            Start Game
-          </button>
-        )}
 
         {(gameOver || won) && (
           <div style={{ textAlign: 'center' }}>
