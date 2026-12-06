@@ -182,7 +182,7 @@ export function CyberSnake() {
       }
       snakeRef.current = nextSnake;
       draw();
-    }, 170);
+    }, 240);
 
     return () => clearInterval(timer);
   }, [running, gameOver, quizOpen]);
