@@ -28,7 +28,7 @@ export function CyberSnake() {
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizGuess, setQuizGuess] = useState<'scam' | 'safe' | null>(null);
   const [gameOver, setGameOver] = useState(false);
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(false);
 
   const dirRef = useRef<Point>({ x: 1, y: 0 });
   const snakeRef = useRef<Point[]>([
@@ -62,6 +62,7 @@ export function CyberSnake() {
     const cur = dirRef.current;
     if (cur.x + next.x === 0 && cur.y + next.y === 0) return;
     dirRef.current = next;
+    if (!running) setRunning(true);
   }
 
   function handleQuizAnswer(choice: 'scam' | 'safe') {
@@ -181,7 +182,7 @@ export function CyberSnake() {
       }
       snakeRef.current = nextSnake;
       draw();
-    }, 135);
+    }, 170);
 
     return () => clearInterval(timer);
   }, [running, gameOver, quizOpen]);
@@ -210,6 +211,12 @@ export function CyberSnake() {
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: 1 })} aria-label="Down">↓</button>
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 1, y: 0 })} aria-label="Right">→</button>
         </div>
+
+        {!running && !gameOver && !quizOpen && (
+          <button type="button" className="btn-primary" onClick={() => setRunning(true)}>
+            Start Game
+          </button>
+        )}
 
         {gameOver && (
           <div style={{ textAlign: 'center' }}>
