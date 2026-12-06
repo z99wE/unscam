@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T08:59:26Z",
+  "trainedAt": "2026-12-06T09:23:01Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,40 +10,45 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "a4749e3e5ec72f520706f914525d0963d6152a1994b17a37b21e5a71c15031c0"
+    "sha256": "677dd6d5dd7f931d05c42ae0de7c27255066ff0509d96c3a59fdd20cf4641233"
   },
   "corpus": {
-    "examples": 21442,
-    "scam": 10721,
-    "safe": 10721,
+    "examples": 22284,
+    "scam": 11142,
+    "safe": 11142,
     "sourceLibraryRows": 117310,
-    "sha256": "3f66fd3569ff8578b655208ed257cfd09726c7bb069ef12828ace7d62605f02c"
+    "sha256": "78cb562d9e96ee022a0e3e26aed7b210bc6788bfc07a6080f4feea99cf23f750"
   },
   "holdout": {
-    "examples": 4498,
-    "accuracy": 0.9578,
-    "precision": 0.9417,
-    "recall": 0.9754,
-    "f1": 0.9583,
-    "truePositive": 2181,
-    "trueNegative": 2127,
-    "falsePositive": 135,
-    "falseNegative": 55
+    "examples": 4540,
+    "accuracy": 0.9306,
+    "precision": 0.8979,
+    "recall": 0.9668,
+    "f1": 0.9311,
+    "truePositive": 2129,
+    "trueNegative": 2096,
+    "falsePositive": 242,
+    "falseNegative": 73
   },
-  "focus": [
-    "global phishing/smishing/fraud",
-    "India digital-payment/UPI/KYC/bank/digital-arrest scams",
-    "multilingual scam patterns (English, Hindi, Hinglish, Spanish, French)",
-    "pre-scam decision shield (before you click/pay/share)"
-  ],
+  "pipeline": {
+    "source": "Kaggle/public datasets + curated + synthetic multilingual/adversarial",
+    "decisionLayer": "OpenRouter cheap decision model (offline labeling/decision JSON)",
+    "teacher": "Adaption offline teacher (hard-case labeling + adversarial generation)",
+    "frozenModel": "Local CPU-trained hashed n-gram logreg, deployed to Cloudflare",
+    "runtime": "Cloudflare only, no LLM/runtime dependency"
+  },
   "teacher": {
-    "used": true,
-    "provider": "adaptionlabs",
-    "model": "deepseek-v4-flash",
-    "mode": "offline-teacher-labeling-and-generation-only",
-    "runtimeDependency": false,
-    "adaptionLabelledRows": 71,
-    "adaptionGeneratedRows": 150,
-    "notes": "Adaption used offline only (chat completions API) to teacher-label hard examples and generate adversarial multilingual scam/safe examples. Rate-limited by upstream 429; batches capped/resumed slowly. No runtime calls."
+    "adaption": {
+      "used": true,
+      "mode": "offline-only",
+      "labelledRows": 71,
+      "generatedRows": 150
+    },
+    "openrouter": {
+      "used": true,
+      "mode": "offline-only",
+      "labelledRows": 500,
+      "model": "deepseek/deepseek-chat"
+    }
   }
 }
