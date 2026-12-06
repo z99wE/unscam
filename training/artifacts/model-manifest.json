@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T08:20:05Z",
+  "trainedAt": "2026-12-06T08:33:34Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,28 +10,30 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "450e191a2ed8ee98615a4b647a5b8d863fd8bd2f0a511c535ce60d94a2c58feb"
+    "sha256": "49f6995f36c4cb424443f42dfb337ad54d6e2d30473e6a2ecc7b27a5ccc1e1f2"
   },
   "corpus": {
-    "examples": 224,
-    "scam": 109,
-    "safe": 115,
-    "sha256": "838a675daaa27053c7375bc5a3e29ea6c928f9c912f3f5bf26225a50dd0a59b0"
+    "examples": 30212,
+    "scam": 15109,
+    "safe": 15103,
+    "sourceLibraryRows": 75884,
+    "sha256": "2fd94abb6df124b8b03abc38ef031629995ed762be35d3d7fca13df9f56250d7"
   },
   "holdout": {
-    "examples": 41,
-    "accuracy": 0.9268,
-    "precision": 0.9333,
-    "recall": 0.875,
-    "f1": 0.9032,
-    "truePositive": 14,
-    "trueNegative": 24,
-    "falsePositive": 1,
-    "falseNegative": 2
+    "examples": 6227,
+    "accuracy": 0.9536,
+    "precision": 0.9149,
+    "recall": 0.9997,
+    "f1": 0.9554,
+    "truePositive": 3096,
+    "trueNegative": 2842,
+    "falsePositive": 288,
+    "falseNegative": 1
   },
   "focus": [
     "global phishing/smishing/fraud",
-    "India digital-payment, UPI, KYC, bank-impersonation scams (teacher-labeled offline batch)"
+    "India digital-payment, UPI, KYC, bank-impersonation scams (teacher-labeled offline batch)",
+    "multilingual scam patterns (English/Hindi/Hinglish/Spanish/French templates)"
   ],
   "teacher": {
     "used": true,

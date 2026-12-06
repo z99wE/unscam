@@ -18,9 +18,9 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
           </h1>
           <p className="hero-subtitle">
             Paste the message, email, offer or link you are unsure about — or drop in a screenshot
-            or photo. unScam reads the text the way a fraud analyst would, and reads an image’s own
-            provenance, then tells you exactly what to do next. Neither leaves your browser unless
-            you ask for an AI explanation.
+            or photo. unScam reads text, links and image provenance like a fraud analyst, in
+            multiple languages, and tells you exactly what to do next. It also helps before the
+            scam lands: use the pre-scam shield to decide what to do in the moment.
           </p>
           <div className="hero-actions">
             <a href="#scanner" className="btn-primary">

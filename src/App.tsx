@@ -10,6 +10,7 @@ import { VerdictPanel } from './components/VerdictPanel';
 import { SessionHistory, type HistoryEntry } from './components/SessionHistory';
 import { SharedVerdictCard } from './components/SharedVerdictCard';
 import { HowItWorks } from './components/HowItWorks';
+import { PreScamShield } from './components/PreScamShield';
 import { Footer } from './components/Footer';
 import { useHealth } from './hooks/useHealth';
 import { useScan } from './hooks/useScan';
@@ -282,6 +283,7 @@ export function App() {
           </div>
         </section>
 
+        <PreScamShield />
         <HowItWorks />
       </main>
 
