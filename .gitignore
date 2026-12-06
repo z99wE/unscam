@@ -8,3 +8,7 @@ tsconfig.tsbuildinfo
 .tmp-browser/
 .DS_Store
 molten-ink-template-v3.zip
+
+# Large AutoScientist model exports
+adaption_qwen3_5_4b_scam_detection_messages_*.tgz
+/tmp/adaption_export/
