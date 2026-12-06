@@ -132,10 +132,10 @@ export function App() {
       <main id="main-content">
         {activePage === 'scanner' && (
           <>
-            <section className="band-dark" aria-labelledby="hero-title">
+            <section className="band-canvas" aria-labelledby="hero-title">
               <div className="hero-inner">
                 <div>
-                  <span className="mono-chip">SECURITY THROUGH CONTRAST</span>
+                  <span className="overline">EDGE SCAM SHIELD</span>
                   <h1 id="hero-title" className="display-xl">
                     Stop digital scams before you click.
                   </h1>
@@ -150,7 +150,7 @@ export function App() {
                     </a>
                     <button
                       type="button"
-                      className="btn-secondary-dark"
+                      className="btn-secondary"
                       onClick={() => setActivePage('story')}
                     >
                       How We Built It
@@ -189,11 +189,11 @@ export function App() {
               </div>
             </div>
 
-            <section id="scanner-box" className="band-light" aria-label="Scam Scanner">
+            <section id="scanner-box" className="band-elevated" aria-label="Scam Scanner">
               <div className="container">
                 <div className="workspace-grid">
-                  <form className="card-light" onSubmit={handleAnalyze}>
-                    <span className="mono-chip">INPUT</span>
+                  <form className="card-surface" onSubmit={handleAnalyze}>
+                    <span className="overline">INPUT</span>
                     <h2 className="card-heading">Inspect Suspicious Content</h2>
                     <p className="card-sub">
                       Choose a channel or leave on Auto-Detect. Card and SSN
@@ -227,7 +227,7 @@ export function App() {
                     />
 
                     <div className="samples-row" aria-label="Try a sample">
-                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--lg-ink-soft)' }}>
+                      <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--gq-ink-muted)' }}>
                         Try sample:
                       </span>
                       {SAMPLE_CASES.map((sample) => (
@@ -243,7 +243,7 @@ export function App() {
                     </div>
 
                     {error && (
-                      <p role="alert" style={{ color: 'var(--risk-scam)', fontSize: 14, fontWeight: 600 }}>
+                      <p role="alert" style={{ color: 'var(--risk-scam)', fontSize: 14, fontWeight: 500 }}>
                         {error}
                       </p>
                     )}
@@ -264,17 +264,17 @@ export function App() {
                     </div>
                   </form>
 
-                  <section className="card-light" aria-live="polite" aria-label="Analysis Result">
+                  <section className="card-surface" aria-live="polite" aria-label="Analysis Result">
                     {!result ? (
                       <div>
-                        <span className="mono-chip">VERDICT</span>
+                        <span className="overline">VERDICT</span>
                         <h2 className="card-heading">Forensic Verdict</h2>
                         <p className="card-sub">
                           Submit a message or click a sample on the left to see
                           a full risk breakdown, highlighted red flags, and safe
                           next steps.
                         </p>
-                        <div className="card-lavender">
+                        <div className="card-dark">
                           <strong>Zero-Cost Edge Protection:</strong> URL,
                           homograph, and social-engineering checks run instantly
                           at the edge.
@@ -284,7 +284,7 @@ export function App() {
                       <div>
                         <div className={`verdict-banner verdict-${result.verdict}`} role="status">
                           <div>
-                            <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase' }}>
+                            <div style={{ fontSize: 12, fontWeight: 500, textTransform: 'uppercase' }}>
                               {result.verdict} • {result.scamType}
                             </div>
                             <div style={{ fontSize: 14, marginTop: 4 }}>{result.summary}</div>
@@ -301,7 +301,7 @@ export function App() {
                               {result.signals.map((sig) => (
                                 <li key={sig.id} className="signal-item">
                                   <div className="signal-title">{sig.title}</div>
-                                  <div style={{ fontSize: 13, color: 'var(--lg-ink-soft)', marginBottom: 6 }}>
+                                  <div style={{ fontSize: 13, color: 'var(--gq-ink-muted)', marginBottom: 6 }}>
                                     {sig.explanation}
                                   </div>
                                   <code className="signal-evidence">{sig.evidence}</code>
@@ -321,7 +321,7 @@ export function App() {
                         </ol>
 
                         {result.safeReplyDraft && (
-                          <div className="card-lavender" style={{ marginTop: 18 }}>
+                          <div className="card-dark" style={{ marginTop: 18 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                               <strong>Safe Reply / Refusal Script</strong>
                               <button
@@ -338,7 +338,7 @@ export function App() {
                           </div>
                         )}
 
-                        <p style={{ fontSize: 12, color: 'var(--lg-ink-muted)', marginTop: 14, marginBottom: 0 }}>
+                        <p style={{ fontSize: 12, color: 'var(--gq-ink-muted)', marginTop: 14, marginBottom: 0 }}>
                           Engine: {result.engine} • {result.latencyMs} ms
                         </p>
                       </div>
@@ -347,13 +347,31 @@ export function App() {
                 </div>
               </div>
             </section>
+
+            <section className="band-orange" aria-label="Call to Action">
+              <div className="container" style={{ textAlign: 'center' }}>
+                <h2 className="display-xl" style={{ color: '#ffffff', marginBottom: 12 }}>
+                  Fast, private, zero-bloat protection.
+                </h2>
+                <p style={{ fontSize: 16, margin: '0 auto 24px', maxWidth: '48ch' }}>
+                  Built on Cloudflare Pages &amp; Workers so anyone can verify suspicious messages in milliseconds.
+                </p>
+                <a
+                  href="#scanner-box"
+                  className="btn-secondary"
+                  style={{ background: '#ffffff', color: '#2d2f33', borderColor: '#ffffff' }}
+                >
+                  Scan Now
+                </a>
+              </div>
+            </section>
           </>
         )}
 
         {activePage === 'vault' && (
-          <section className="band-light" aria-labelledby="vault-title">
+          <section className="band-canvas" aria-labelledby="vault-title">
             <div className="container">
-              <span className="mono-chip">THREAT VAULT</span>
+              <span className="overline">THREAT VAULT</span>
               <h1 id="vault-title" className="display-xl">
                 Real-World Scam Patterns
               </h1>
@@ -362,9 +380,9 @@ export function App() {
               </p>
               <div className="grid-cards">
                 {SAMPLE_CASES.map((s) => (
-                  <article key={s.id} className="card-light">
+                  <article key={s.id} className="card-surface">
                     <h2 className="card-heading" style={{ fontSize: 20 }}>{s.label}</h2>
-                    <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>{s.content}</p>
+                    <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>{s.content}</p>
                     <button
                       type="button"
                       className="btn-primary"
@@ -380,9 +398,9 @@ export function App() {
         )}
 
         {activePage === 'story' && (
-          <section className="band-light" aria-labelledby="story-title">
+          <section className="band-canvas" aria-labelledby="story-title">
             <div className="container">
-              <span className="mono-chip">OUR STORY</span>
+              <span className="overline">OUR STORY</span>
               <h1 id="story-title" className="display-xl">
                 How We Built unScam
               </h1>
@@ -390,21 +408,21 @@ export function App() {
                 A fast, privacy-first journey from idea to global edge protection.
               </p>
               <div className="grid-cards">
-                <article className="card-lavender">
+                <article className="card-surface">
                   <h2 className="card-heading" style={{ fontSize: 20 }}>01. The Problem</h2>
-                  <p style={{ fontSize: 14 }}>
+                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
                     Scammers use urgency, fake bank domains, and hidden characters to trick people in seconds.
                   </p>
                 </article>
-                <article className="card-light">
+                <article className="card-dark">
                   <h2 className="card-heading" style={{ fontSize: 20 }}>02. Instant Edge Checks</h2>
-                  <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>
+                  <p style={{ fontSize: 14 }}>
                     We built a zero-cost forensic engine that spots fake domains and traps in under 5 ms.
                   </p>
                 </article>
-                <article className="card-lavender">
+                <article className="card-surface">
                   <h2 className="card-heading" style={{ fontSize: 20 }}>03. Clear Guidance</h2>
-                  <p style={{ fontSize: 14 }}>
+                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
                     Sensitive numbers are redacted first, then plain-English guidance explains the risk and gives a safe reply.
                   </p>
                 </article>
@@ -414,16 +432,16 @@ export function App() {
         )}
 
         {activePage === 'playbook' && (
-          <section className="band-light" aria-labelledby="playbook-title">
+          <section className="band-canvas" aria-labelledby="playbook-title">
             <div className="container">
-              <span className="mono-chip">PLAYBOOK</span>
+              <span className="overline">PLAYBOOK</span>
               <h1 id="playbook-title" className="display-xl">
                 Shield Playbook
               </h1>
               <p className="card-sub" style={{ marginBottom: 28 }}>
                 What to do if you already clicked a suspicious link or shared information.
               </p>
-              <div className="card-light">
+              <div className="card-surface">
                 <ol className="steps-list" style={{ fontSize: 16 }}>
                   <li>Disconnect or close the suspicious tab immediately—do not enter any 2FA codes.</li>
                   <li>Change your password on the official site and enable app-based 2FA.</li>
@@ -436,9 +454,9 @@ export function App() {
         )}
 
         {activePage === 'lab' && (
-          <section className="band-light" aria-labelledby="lab-title">
+          <section className="band-canvas" aria-labelledby="lab-title">
             <div className="container">
-              <span className="mono-chip">EDGE LAB</span>
+              <span className="overline">EDGE LAB</span>
               <h1 id="lab-title" className="display-xl">
                 Two-Layer Defense
               </h1>
@@ -446,13 +464,13 @@ export function App() {
                 Running on Cloudflare Pages &amp; Workers free tier.
               </p>
               <div className="grid-cards">
-                <article className="card-light">
+                <article className="card-surface">
                   <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 1: Edge Forensics</h2>
-                  <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>
+                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
                     16+ brand impersonation guards, Punycode (xn--) detection, @ credential-masking, and zero-width character checks.
                   </p>
                 </article>
-                <article className="card-lavender">
+                <article className="card-dark">
                   <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 2: Behavioral Analysis</h2>
                   <p style={{ fontSize: 14 }}>
                     Optional deep behavioral reasoning with automatic PII redaction and graceful offline fallback.
@@ -465,7 +483,7 @@ export function App() {
       </main>
 
       <footer className="footer">
-        unScam — Security Through Contrast
+        unScam — Instant Edge Scam Shield
       </footer>
     </>
   );
