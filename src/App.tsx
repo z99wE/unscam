@@ -1,295 +1,472 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { Scanner } from './components/Scanner';
-import { ProvenancePanel } from './components/ProvenancePanel';
-import type { ImageReport } from './components/OriginCheck';
-import { ModelDock } from './components/ModelDock';
-import { emptyProvider, mergeOpinion, runSecondOpinion, type LlmProviderConfig } from './lib/llm';
-import { VerdictPanel } from './components/VerdictPanel';
-import { SessionHistory, type HistoryEntry } from './components/SessionHistory';
-import { SharedVerdictCard } from './components/SharedVerdictCard';
-import { HowItWorks } from './components/HowItWorks';
-import { Safety } from './components/Safety';
-import { PreScamShield } from './components/PreScamShield';
-import { Footer } from './components/Footer';
-import { useHealth } from './hooks/useHealth';
-import { useScan } from './hooks/useScan';
-import { brandCount } from './lib/brands';
-import { patternCount } from './lib/patterns';
-import { ENGINE_VERSION } from './lib/forensics';
-import { verdictLabel } from './lib/format';
-import { readSharedVerdict, type SharedVerdict } from './lib/share';
-import type { ContentChannel, ScanMode, ScamAnalysisResult } from './types/scam';
+import { useState } from 'react';
+import { SAMPLE_CASES } from './data/samples';
+import { runEdgeForensics } from './lib/forensics';
+import type { ContentChannel, ScamAnalysisResult } from './types/scam';
 
-const MAX_HISTORY = 5;
+type PageId = 'scanner' | 'vault' | 'story' | 'playbook' | 'lab';
 
-function makeId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
+const PAGES: Array<{ id: PageId; label: string }> = [
+  { id: 'scanner', label: 'Scanner' },
+  { id: 'vault', label: 'Threat Vault' },
+  { id: 'story', label: 'How We Built It' },
+  { id: 'playbook', label: 'Playbook' },
+  { id: 'lab', label: 'Edge Lab' },
+];
 
-function previewOf(content: string): string {
-  const compact = content.replace(/\s+/g, ' ').trim();
-  return compact.length > 64 ? `${compact.slice(0, 63)}…` : compact;
-}
+const CHANNELS: Array<{ id: ContentChannel; label: string }> = [
+  { id: 'auto', label: 'Auto-Detect' },
+  { id: 'sms', label: 'SMS / Text' },
+  { id: 'email', label: 'Email' },
+  { id: 'url', label: 'Website / URL' },
+  { id: 'offer', label: 'Offer / DM' },
+];
 
-function clearShareHash() {
-  if (typeof window === 'undefined') return;
-  if (window.location.hash.startsWith('#v=')) {
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-  }
-}
+const CAROUSEL_ITEMS = [
+  { title: 'Hardware Monolith', image: '/assets/security-monolith.jpg' },
+  { title: 'Phishing Hook Forensics', image: '/assets/chrome-hook.jpg' },
+  { title: 'Vault Lock Guard', image: '/assets/chrome-padlock.jpg' },
+  { title: 'Biometric Radar Lens', image: '/assets/biometric-lens.jpg' },
+  { title: 'Encrypted Data Cube', image: '/assets/encrypted-cube.jpg' },
+  { title: 'Liquid-Chrome Shield', image: '/assets/hero-shield.jpg' },
+];
 
 export function App() {
-  const { health, offline } = useHealth();
-  const { status, result, notice, scan, reset } = useScan();
-
+  const [activePage, setActivePage] = useState<PageId>('scanner');
   const [content, setContent] = useState('');
   const [channel, setChannel] = useState<ContentChannel>('auto');
-  const [mode, setMode] = useState<ScanMode>('text');
-  // Analysis runs with built-in rules and the built-in risk checker.
-  const [imageReport, setImageReport] = useState<ImageReport | null>(null);
-  const imagePreviewRef = useRef<string | null>(null);
+  const [useAi, setUseAi] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ScamAnalysisResult | null>(null);
+  const [copiedReply, setCopiedReply] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [viewing, setViewing] = useState<ScamAnalysisResult | null>(null);
-  const [announcement, setAnnouncement] = useState('');
-  const [llmConfig, setLlmConfig] = useState<LlmProviderConfig>(() => emptyProvider('openrouter'));
-  const [llmEnabled, setLlmEnabled] = useState(false);
-  const [llmBusy, setLlmBusy] = useState(false);
-  const [llmStatus, setLlmStatus] = useState<string | null>(null);
-  const [shared, setShared] = useState<SharedVerdict | null>(() =>
-    typeof window === 'undefined' ? null : readSharedVerdict(window.location.hash)
-  );
-  const [lastScanned, setLastScanned] = useState<{ content: string; channel: ContentChannel }>({
-    content: '',
-    channel: 'auto',
-  });
+  function handleHeroMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
+    setTilt({ x, y });
+  }
 
-  // Record every completed scan once, keyed on the result object identity.
-  useEffect(() => {
-    if (!result) return;
-    const entry: HistoryEntry = {
-      id: makeId(),
-      preview: previewOf(lastScanned.content),
-      verdict: result.verdict,
-      riskScore: result.riskScore,
-      at: Date.now(),
-      result,
-      content: lastScanned.content,
-      channel: lastScanned.channel,
-    };
-    setActiveId(entry.id);
-    setHistory((previous) => [entry, ...previous].slice(0, MAX_HISTORY));
-    // Intentionally keyed on the result object only — lastScanned was captured with it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
-
-  // Announce the new verdict and move focus to it, so keyboard and screen
-  // reader users land on the answer instead of hunting for it.
-  const activeResult = viewing ?? result;
-  useEffect(() => {
-    if (!activeResult) return;
-    setAnnouncement(
-      `Analysis complete. ${verdictLabel(activeResult.verdict)}, risk ${activeResult.riskScore} out of 100, ${activeResult.scamType}.`
-    );
-    const panel = document.getElementById('verdict-panel');
-    panel?.focus();
-  }, [activeResult]);
-
-  // Support opening a verdict shared in the URL fragment.
-  useEffect(() => {
-    const onHashChange = () => setShared(readSharedVerdict(window.location.hash));
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-
-  const handleImageReport = useCallback((next: ImageReport) => {
-    if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
-    imagePreviewRef.current = next.previewUrl;
-    setImageReport(next);
-    setViewing(null);
-    setActiveId(null);
-    setShared(null);
-    clearShareHash();
-  }, []);
-
-  const handleImageReset = useCallback(() => {
-    if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
-    imagePreviewRef.current = null;
-    setImageReport(null);
-  }, []);
-
-  // Revoke the last object URL when the session ends; previews never outlive it.
-  useEffect(() => {
-    return () => {
-      if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
-    };
-  }, []);
-
-  // Move focus to the provenance report, mirroring the text verdict behaviour.
-  useEffect(() => {
-    if (!imageReport) return;
-    setAnnouncement(`Image provenance ready. ${imageReport.report.headline}.`);
-    document.getElementById('provenance-panel')?.focus();
-  }, [imageReport]);
-
-  const handleScan = () => {
+  async function handleAnalyze(e: React.FormEvent) {
+    e.preventDefault();
     const trimmed = content.trim();
-    if (!trimmed) return;
-    clearShareHash();
-    setShared(null);
-    setViewing(null);
-    setActiveId(null);
-    setLlmStatus(null);
-    setLastScanned({ content: trimmed, channel });
-    void scan({ content: trimmed, channel, useAi: false });
-  };
-
-  const handleByokRun = async () => {
-    const baseline = viewing ?? result;
-    if (!baseline) return;
-    const text = content.trim() || lastScanned.content;
-    if (!text) return;
-    setLlmBusy(true);
-    setLlmStatus('Getting a second opinion…');
-    try {
-      const out = await runSecondOpinion(llmConfig, baseline, text);
-      if (out.opinion) {
-        const merged = mergeOpinion(baseline, out.opinion, out.model, `${out.note} Redacted: ${out.redacted}.`);
-        setViewing(merged);
-        setLlmStatus(`${out.note} Redacted: ${out.redacted}.`);
-      } else {
-        setLlmStatus(out.note);
-      }
-    } catch (err) {
-      setLlmStatus(err instanceof Error ? err.message : 'Model request failed.');
-    } finally {
-      setLlmBusy(false);
+    if (!trimmed) {
+      setError('Paste a suspicious message, email, offer, or URL first.');
+      return;
     }
-  };
 
-  const handleByokClear = () => {
-    setLlmConfig((c) => ({ ...c, apiKey: '' }));
-    setLlmEnabled(false);
-    setLlmStatus('Key cleared from memory.');
-  };
+    setLoading(true);
+    setError(null);
+    setCopiedReply(false);
 
-  const handleClear = () => {
-    setContent('');
-    setViewing(null);
-    setActiveId(null);
-    reset();
-  };
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: trimmed, channel, useAi }),
+      });
 
-  const handleSelectHistory = (id: string) => {
-    const entry = history.find((item) => item.id === id);
-    if (!entry?.result) return;
-    setViewing(entry.result);
-    if (entry.content) setContent(entry.content);
-    if (entry.channel) setChannel(entry.channel);
-    setActiveId(id);
-  };
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errBody.error || `Analysis failed (${res.status})`);
+      }
 
-  const handleClearHistory = () => {
-    setHistory([]);
-    setActiveId(null);
-    setViewing(null);
-  };
+      const data = (await res.json()) as ScamAnalysisResult;
+      setResult(data);
+    } catch {
+      const fallback = runEdgeForensics(trimmed, channel);
+      setResult(fallback);
+    } finally {
+      setLoading(false);
+    }
+  }
 
-  const dismissShared = (focusScanner: boolean) => {
-    setShared(null);
-    clearShareHash();
-    if (focusScanner) document.getElementById('scam-input')?.focus();
-  };
+  function handleCopyReply() {
+    if (!result?.safeReplyDraft) return;
+    navigator.clipboard.writeText(result.safeReplyDraft).then(() => {
+      setCopiedReply(true);
+      setTimeout(() => setCopiedReply(false), 2000);
+    });
+  }
+
+  function loadSampleIntoScanner(sampleContent: string, sampleChannel: ContentChannel) {
+    setContent(sampleContent);
+    setChannel(sampleChannel);
+    setError(null);
+    setActivePage('scanner');
+  }
 
   return (
     <>
-      <a href="#scanner" className="skip-link">
-        Skip to the scam scanner
+      <a href="#main-content" className="skip-link">
+        Skip to Main Content
       </a>
-      <p className="sr-only" role="status" aria-live="polite">
-        {announcement}
-      </p>
 
-      <Header
-        aiConfigured={Boolean(health?.aiConfigured)}
-        offline={offline}
-        engineVersion={health?.engineVersion ?? ENGINE_VERSION}
-      />
+      <header className="top-nav">
+        <div className="nav-inner">
+          <button
+            type="button"
+            className="brand"
+            onClick={() => setActivePage('scanner')}
+          >
+            unScam
+          </button>
 
-      <main id="top">
-        <Hero guardCount={brandCount()} patternCount={patternCount()} />
+          <nav className="nav-tabs" aria-label="Primary Navigation">
+            {PAGES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="nav-tab"
+                aria-current={activePage === p.id ? 'page' : undefined}
+                onClick={() => setActivePage(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-        <section id="scanner" className="workspace-section" aria-label="Scam scanner">
-          <div className="workspace-container">
-            {shared && (
-              <SharedVerdictCard
-                shared={shared}
-                onCheckOwn={() => dismissShared(true)}
-                onDismiss={() => dismissShared(false)}
-              />
-            )}
+      <main id="main-content">
+        {activePage === 'scanner' && (
+          <>
+            <section className="band-dark" aria-labelledby="hero-title">
+              <div className="hero-inner">
+                <div>
+                  <span className="mono-chip">SECURITY THROUGH CONTRAST</span>
+                  <h1 id="hero-title" className="display-xl">
+                    Stop digital scams before you click.
+                  </h1>
+                  <p className="hero-subtitle">
+                    Paste any suspicious text, email, offer, or link. unScam
+                    checks for hidden traps, explains why it looks risky, and
+                    gives you clear next steps.
+                  </p>
+                  <div className="hero-actions">
+                    <a href="#scanner-box" className="btn-primary">
+                      Scan a Message
+                    </a>
+                    <button
+                      type="button"
+                      className="btn-secondary-dark"
+                      onClick={() => setActivePage('story')}
+                    >
+                      How We Built It
+                    </button>
+                  </div>
+                </div>
 
-              <div className="scanner-column">
-              <Scanner
-                content={content}
-                channel={channel}
-                mode={mode}
-                loading={status === 'loading'}
-                onContentChange={setContent}
-                onChannelChange={setChannel}
-                onModeChange={setMode}
-                onImageReport={handleImageReport}
-                hasImageReport={imageReport !== null}
-                onSubmit={handleScan}
-                onClear={handleClear}
-              />
-              {mode === 'text' && (
-                <SessionHistory
-                  entries={history}
-                  activeId={activeId}
-                  onSelect={handleSelectHistory}
-                  onClear={handleClearHistory}
-                />
-              )}
-              {mode === 'text' && (
-                <ModelDock
-                  config={llmConfig}
-                  enabled={llmEnabled}
-                  busy={llmBusy}
-                  hasResult={Boolean(viewing ?? result)}
-                  status={llmStatus}
-                  onChange={setLlmConfig}
-                  onEnabledChange={setLlmEnabled}
-                  onRun={() => void handleByokRun()}
-                  onClear={handleByokClear}
-                />
-              )}
+                <div
+                  className="hero-3d-stage"
+                  onMouseMove={handleHeroMouseMove}
+                  onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+                >
+                  <div
+                    className="hero-3d-card"
+                    style={{
+                      transform: `rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
+                    }}
+                  >
+                    <img
+                      src="/assets/security-monolith.jpg"
+                      alt="3D obsidian and brushed-titanium security monolith"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="carousel-strip" aria-label="Security Artifacts">
+              <div className="carousel-track">
+                {[...CAROUSEL_ITEMS, ...CAROUSEL_ITEMS].map((item, idx) => (
+                  <div key={idx} className="carousel-slide">
+                    <img src={item.image} alt={item.title} />
+                    <div className="carousel-caption">{item.title}</div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {mode === 'image' ? (
-              <ProvenancePanel report={imageReport} onReset={handleImageReset} />
-            ) : (
-              <VerdictPanel
-                status={viewing ? 'ready' : status}
-                result={viewing ?? result}
-                notice={viewing ? null : notice}
-                content={content}
-                onReset={handleClear}
-              />
-            )}
-          </div>
-        </section>
+            <section id="scanner-box" className="band-light" aria-label="Scam Scanner">
+              <div className="container">
+                <div className="workspace-grid">
+                  <form className="card-light" onSubmit={handleAnalyze}>
+                    <span className="mono-chip">INPUT</span>
+                    <h2 className="card-heading">Inspect Suspicious Content</h2>
+                    <p className="card-sub">
+                      Choose a channel or leave on Auto-Detect. Card and SSN
+                      numbers are redacted automatically.
+                    </p>
 
-        <PreScamShield />
-        <HowItWorks />
-        <Safety />
+                    <div className="channel-tabs" role="group" aria-label="Content channel">
+                      {CHANNELS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className="channel-tab"
+                          aria-pressed={channel === c.id}
+                          onClick={() => setChannel(c.id)}
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <label htmlFor="scam-input" className="skip-link">
+                      Suspicious message, email, offer, or URL
+                    </label>
+                    <textarea
+                      id="scam-input"
+                      className="scanner-textarea"
+                      placeholder="Paste a suspicious SMS, email, crypto offer, or URL here..."
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      maxLength={10000}
+                    />
+
+                    <div className="samples-row" aria-label="Try a sample">
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--lg-ink-soft)' }}>
+                        Try sample:
+                      </span>
+                      {SAMPLE_CASES.map((sample) => (
+                        <button
+                          key={sample.id}
+                          type="button"
+                          className="sample-chip"
+                          onClick={() => loadSampleIntoScanner(sample.content, sample.channel)}
+                        >
+                          {sample.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {error && (
+                      <p role="alert" style={{ color: 'var(--risk-scam)', fontSize: 14, fontWeight: 600 }}>
+                        {error}
+                      </p>
+                    )}
+
+                    <div className="scanner-footer">
+                      <label className="ai-toggle">
+                        <input
+                          type="checkbox"
+                          checked={useAi}
+                          onChange={(e) => setUseAi(e.target.checked)}
+                        />
+                        <span>Include deep behavioral explanation</span>
+                      </label>
+
+                      <button type="submit" className="btn-primary" disabled={loading}>
+                        {loading ? 'Analyzing…' : 'Analyze Risk'}
+                      </button>
+                    </div>
+                  </form>
+
+                  <section className="card-light" aria-live="polite" aria-label="Analysis Result">
+                    {!result ? (
+                      <div>
+                        <span className="mono-chip">VERDICT</span>
+                        <h2 className="card-heading">Forensic Verdict</h2>
+                        <p className="card-sub">
+                          Submit a message or click a sample on the left to see
+                          a full risk breakdown, highlighted red flags, and safe
+                          next steps.
+                        </p>
+                        <div className="card-lavender">
+                          <strong>Zero-Cost Edge Protection:</strong> URL,
+                          homograph, and social-engineering checks run instantly
+                          at the edge.
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className={`verdict-banner verdict-${result.verdict}`} role="status">
+                          <div>
+                            <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase' }}>
+                              {result.verdict} • {result.scamType}
+                            </div>
+                            <div style={{ fontSize: 14, marginTop: 4 }}>{result.summary}</div>
+                          </div>
+                          <div className="score-pill">{result.riskScore}/100</div>
+                        </div>
+
+                        {result.signals.length > 0 && (
+                          <>
+                            <h3 style={{ fontSize: 15, margin: '0 0 10px' }}>
+                              Why It Appears Risky ({result.signals.length})
+                            </h3>
+                            <ul className="signal-list">
+                              {result.signals.map((sig) => (
+                                <li key={sig.id} className="signal-item">
+                                  <div className="signal-title">{sig.title}</div>
+                                  <div style={{ fontSize: 13, color: 'var(--lg-ink-soft)', marginBottom: 6 }}>
+                                    {sig.explanation}
+                                  </div>
+                                  <code className="signal-evidence">{sig.evidence}</code>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+
+                        <h3 style={{ fontSize: 15, margin: '0 0 10px' }}>
+                          Recommended Next Steps
+                        </h3>
+                        <ol className="steps-list">
+                          {result.actionableSteps.map((step, idx) => (
+                            <li key={idx}>{step}</li>
+                          ))}
+                        </ol>
+
+                        {result.safeReplyDraft && (
+                          <div className="card-lavender" style={{ marginTop: 18 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                              <strong>Safe Reply / Refusal Script</strong>
+                              <button
+                                type="button"
+                                onClick={handleCopyReply}
+                                className="sample-chip"
+                              >
+                                {copiedReply ? 'Copied' : 'Copy'}
+                              </button>
+                            </div>
+                            <p style={{ margin: '8px 0 0', fontSize: 14 }}>
+                              “{result.safeReplyDraft}”
+                            </p>
+                          </div>
+                        )}
+
+                        <p style={{ fontSize: 12, color: 'var(--lg-ink-muted)', marginTop: 14, marginBottom: 0 }}>
+                          Engine: {result.engine} • {result.latencyMs} ms
+                        </p>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {activePage === 'vault' && (
+          <section className="band-light" aria-labelledby="vault-title">
+            <div className="container">
+              <span className="mono-chip">THREAT VAULT</span>
+              <h1 id="vault-title" className="display-xl">
+                Real-World Scam Patterns
+              </h1>
+              <p className="card-sub" style={{ marginBottom: 28 }}>
+                Click any card to test it live in the Scanner.
+              </p>
+              <div className="grid-cards">
+                {SAMPLE_CASES.map((s) => (
+                  <article key={s.id} className="card-light">
+                    <h2 className="card-heading" style={{ fontSize: 20 }}>{s.label}</h2>
+                    <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>{s.content}</p>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => loadSampleIntoScanner(s.content, s.channel)}
+                    >
+                      Test in Scanner
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activePage === 'story' && (
+          <section className="band-light" aria-labelledby="story-title">
+            <div className="container">
+              <span className="mono-chip">OUR STORY</span>
+              <h1 id="story-title" className="display-xl">
+                How We Built unScam
+              </h1>
+              <p className="card-sub" style={{ marginBottom: 28 }}>
+                A fast, privacy-first journey from idea to global edge protection.
+              </p>
+              <div className="grid-cards">
+                <article className="card-lavender">
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>01. The Problem</h2>
+                  <p style={{ fontSize: 14 }}>
+                    Scammers use urgency, fake bank domains, and hidden characters to trick people in seconds.
+                  </p>
+                </article>
+                <article className="card-light">
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>02. Instant Edge Checks</h2>
+                  <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>
+                    We built a zero-cost forensic engine that spots fake domains and traps in under 5 ms.
+                  </p>
+                </article>
+                <article className="card-lavender">
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>03. Clear Guidance</h2>
+                  <p style={{ fontSize: 14 }}>
+                    Sensitive numbers are redacted first, then plain-English guidance explains the risk and gives a safe reply.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activePage === 'playbook' && (
+          <section className="band-light" aria-labelledby="playbook-title">
+            <div className="container">
+              <span className="mono-chip">PLAYBOOK</span>
+              <h1 id="playbook-title" className="display-xl">
+                Shield Playbook
+              </h1>
+              <p className="card-sub" style={{ marginBottom: 28 }}>
+                What to do if you already clicked a suspicious link or shared information.
+              </p>
+              <div className="card-light">
+                <ol className="steps-list" style={{ fontSize: 16 }}>
+                  <li>Disconnect or close the suspicious tab immediately—do not enter any 2FA codes.</li>
+                  <li>Change your password on the official site and enable app-based 2FA.</li>
+                  <li>If you paid by card or bank, call the number on the back of your card to freeze it.</li>
+                  <li>Report phishing texts by forwarding them to 7726 (SPAM) or reportfraud.ftc.gov.</li>
+                </ol>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activePage === 'lab' && (
+          <section className="band-light" aria-labelledby="lab-title">
+            <div className="container">
+              <span className="mono-chip">EDGE LAB</span>
+              <h1 id="lab-title" className="display-xl">
+                Two-Layer Defense
+              </h1>
+              <p className="card-sub" style={{ marginBottom: 28 }}>
+                Running on Cloudflare Pages &amp; Workers free tier.
+              </p>
+              <div className="grid-cards">
+                <article className="card-light">
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 1: Edge Forensics</h2>
+                  <p style={{ fontSize: 14, color: 'var(--lg-ink-soft)' }}>
+                    16+ brand impersonation guards, Punycode (xn--) detection, @ credential-masking, and zero-width character checks.
+                  </p>
+                </article>
+                <article className="card-lavender">
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 2: Behavioral Analysis</h2>
+                  <p style={{ fontSize: 14 }}>
+                    Optional deep behavioral reasoning with automatic PII redaction and graceful offline fallback.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
-      <Footer />
+      <footer className="footer">
+        unScam — Security Through Contrast
+      </footer>
     </>
   );
 }
