@@ -30,6 +30,7 @@ export function CyberSnake() {
   const [won, setWon] = useState(false);
   const [running, setRunning] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [level, setLevel] = useState<'slow' | 'medium' | 'fast'>('slow');
 
   const dirRef = useRef<Point>({ x: 1, y: 0 });
   const snakeRef = useRef<Point[]>([
@@ -109,12 +110,12 @@ export function CyberSnake() {
     setQuizGuess(choice);
     if (choice === currentCase.label) {
       setScore((s) => s + 50);
-      stepTowardFood();
-      stepTowardFood();
-      // Move target 1 step ahead so the snake keeps chasing it
+      const steps = level === 'fast' ? 3 : level === 'medium' ? 2 : 1;
+      for (let i = 0; i < steps; i++) stepTowardFood();
+      // Move target ahead so the snake keeps chasing it
       const f = foodRef.current;
       foodRef.current = {
-        x: (f.x + 1) % GRID,
+        x: (f.x + steps) % GRID,
         y: (f.y + (Math.random() > 0.5 ? 1 : 0)) % GRID,
       };
       setWins((w) => {
@@ -242,8 +243,25 @@ export function CyberSnake() {
       </div>
 
       <div className="card-surface" aria-live="polite">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <span className="overline" style={{ margin: 0 }}>SCAM QUIZ</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+          <span className="overline" style={{ margin: 0 }}>SCAM QUIZ ({cases.length} QUESTIONS)</span>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {(['slow', 'medium', 'fast'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                className="sample-chip"
+                style={{
+                  background: level === lvl ? 'var(--gq-orange)' : undefined,
+                  color: level === lvl ? '#ffffff' : undefined,
+                  borderColor: level === lvl ? 'var(--gq-orange)' : undefined,
+                }}
+                onClick={() => setLevel(lvl)}
+              >
+                {lvl.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <div className="sb-stat-pill">WINS: <strong>{wins}/5</strong></div>
         </div>
         <div>
