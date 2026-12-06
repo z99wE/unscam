@@ -491,9 +491,27 @@ export function App() {
       </main>
 
       <footer className="footer">
+        <div className="footer-bg" aria-hidden="true" />
         <SpectralTiles />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          unScam — Instant Edge Scam Shield
+        <div className="footer-content">
+          <div style={{ fontSize: 22, fontWeight: 500, letterSpacing: '-0.02em' }}>
+            unScam
+          </div>
+          <nav className="footer-links" aria-label="Footer Navigation">
+            {PAGES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="footer-link"
+                onClick={() => setActivePage(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </nav>
+          <p style={{ margin: 0, color: 'var(--gq-ink-muted)', fontSize: 13 }}>
+            Instant Edge Scam Shield • Zero Server Storage
+          </p>
         </div>
       </footer>
     </>

@@ -581,14 +581,58 @@ body {
 }
 
 .footer {
-  background: var(--gq-canvas);
-  color: var(--gq-ink-muted);
-  padding: 56px 24px;
+  background: #000000;
+  color: var(--gq-on-dark);
+  padding: 80px 24px 56px;
   text-align: center;
   font-size: 14px;
   border-top: 1px solid var(--gq-hairline);
   position: relative;
   overflow: hidden;
+}
+
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 60%, rgba(244, 62, 1, 0.34), rgba(0, 0, 0, 0.88) 70%),
+    url('/assets/hero-shield.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.footer-link {
+  background: none;
+  border: none;
+  color: var(--gq-ink-soft);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.footer-link:hover {
+  color: var(--gq-orange);
 }
 
 /* Spectral Tiles (Frosted glass lit from below by drifting light) */
