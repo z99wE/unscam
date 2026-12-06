@@ -229,7 +229,7 @@ export function App() {
                       ))}
                     </div>
 
-                    <label htmlFor="scam-input" className="skip-link">
+                    <label htmlFor="scam-input" className="field-label" style={{ marginTop: 8, display: 'block' }}>
                       Suspicious message, email, offer, or URL
                     </label>
                     <textarea
