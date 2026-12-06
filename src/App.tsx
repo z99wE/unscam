@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { SpectralTiles } from './components/SpectralTiles';
+import { TerminalNoise } from './components/TerminalNoise';
 import { SAMPLE_CASES } from './data/samples';
 import { runEdgeForensics } from './lib/forensics';
 import type { ContentChannel, ScamAnalysisResult } from './types/scam';
@@ -177,6 +179,8 @@ export function App() {
                 </div>
               </div>
             </section>
+
+            <TerminalNoise />
 
             <div className="carousel-strip" aria-label="Security Artifacts">
               <div className="carousel-track">
@@ -483,7 +487,10 @@ export function App() {
       </main>
 
       <footer className="footer">
-        unScam — Instant Edge Scam Shield
+        <SpectralTiles />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          unScam — Instant Edge Scam Shield
+        </div>
       </footer>
     </>
   );

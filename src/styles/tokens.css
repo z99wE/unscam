@@ -583,8 +583,80 @@ body {
 .footer {
   background: var(--gq-canvas);
   color: var(--gq-ink-muted);
-  padding: 48px 24px;
+  padding: 56px 24px;
   text-align: center;
   font-size: 14px;
   border-top: 1px solid var(--gq-hairline);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Spectral Tiles (Frosted glass lit from below by drifting light) */
+.spectral-wrapper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spectral-light {
+  position: absolute;
+  width: 420px;
+  height: 220px;
+  bottom: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(244, 62, 1, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, transparent 72%);
+  filter: blur(36px);
+  animation: spectral-drift 10s ease-in-out infinite alternate;
+}
+
+@keyframes spectral-drift {
+  0% {
+    transform: translateX(-65%) scale(1);
+  }
+  100% {
+    transform: translateX(-35%) scale(1.15);
+  }
+}
+
+.spectral-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  height: 100%;
+  padding: 8px;
+  opacity: 0.45;
+}
+
+.spectral-tile {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+/* Terminal Noise Telemetry Strip */
+.terminal-noise {
+  background: #050506;
+  border-top: 1px solid var(--gq-hairline);
+  border-bottom: 1px solid var(--gq-hairline);
+  padding: 10px 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--gq-ink-muted);
+}
+
+.terminal-track {
+  display: flex;
+  gap: 36px;
+  width: max-content;
+  animation: scroll-left 26s linear infinite;
+}
+
+.terminal-token {
+  white-space: nowrap;
 }
