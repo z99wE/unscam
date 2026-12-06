@@ -195,8 +195,8 @@ export function App() {
                     }}
                   >
                     <img
-                      src="/assets/security-monolith.jpg"
-                      alt="3D obsidian and brushed-titanium security monolith"
+                      src="/assets/neural-node.jpg"
+                      alt="3D liquid-chrome neural orb"
                     />
                   </div>
                 </div>

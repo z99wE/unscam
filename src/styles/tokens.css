@@ -274,13 +274,11 @@ body {
 .hero-3d-card {
   width: 340px;
   height: 340px;
-  border-radius: var(--radius-md);
   transform-style: preserve-3d;
   transition: transform 0.18s ease-out;
-  background: var(--gq-charcoal);
-  overflow: hidden;
+  background: transparent;
+  overflow: visible;
   animation: orbit-3d 12s ease-in-out infinite;
-  box-shadow: 0 24px 48px rgba(45, 47, 51, 0.22);
 }
 
 .hero-3d-stage:hover .hero-3d-card {
@@ -302,7 +300,8 @@ body {
 .hero-3d-card img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  mix-blend-mode: screen;
   display: block;
 }
 
