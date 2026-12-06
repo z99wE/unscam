@@ -2,7 +2,7 @@
   "id": "/",
   "name": "unScam — AI Scam Shield",
   "short_name": "unScam",
-  "description": "Check a suspicious text, email, offer or link against a distilled on-device scam model and deterministic fraud forensics, or read an image's provenance without uploading it. Nothing is stored.",
+  "description": "Check suspicious messages, links, emails, and fake offers. Get a clear risk score, why it looks risky, and safe next steps. Private by default.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

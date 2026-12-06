@@ -9,7 +9,7 @@ import { SAMPLE_CASES } from './data/samples';
 import { runEdgeForensics } from './lib/forensics';
 import type { ContentChannel, ScamAnalysisResult } from './types/scam';
 
-type PageId = 'scanner' | 'play' | 'vault' | 'story' | 'playbook' | 'lab';
+type PageId = 'scanner' | 'play' | 'vault' | 'story' | 'playbook' | 'lab' | 'about';
 
 const PAGES: Array<{ id: PageId; label: string }> = [
   { id: 'scanner', label: 'Scanner' },
@@ -18,6 +18,7 @@ const PAGES: Array<{ id: PageId; label: string }> = [
   { id: 'story', label: 'How We Built It' },
   { id: 'playbook', label: 'Playbook' },
   { id: 'lab', label: 'Edge Lab' },
+  { id: 'about', label: 'About' },
 ];
 
 const CHANNELS: Array<{ id: ContentChannel; label: string }> = [
@@ -522,6 +523,55 @@ export function App() {
             </div>
           </section>
         )}
+
+        {activePage === 'about' && (
+          <section className="band-canvas" aria-labelledby="about-title">
+            <div className="container">
+              <h1 id="about-title" className="display-xl">About unScam</h1>
+              <p className="card-sub" style={{ maxWidth: '70ch', marginBottom: 28 }}>
+                unScam helps people spot digital scams before they take the bait. It checks suspicious messages, links, emails, fake offers, and social-engineering tricks, then explains the risk and the safest next step.
+              </p>
+
+              <div className="grid-cards" style={{ marginBottom: 24 }}>
+                <article className="card-surface">
+                  <span className="overline">WHAT IT DOES</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Check, explain, protect</h2>
+                  <ul className="signal-list">
+                    <li>Gives a clear risk score and verdict.</li>
+                    <li>Shows why a message looks risky.</li>
+                    <li>Gives plain next steps (what to do, what not to do).</li>
+                    <li>Includes a Play mode to practice spotting scams.</li>
+                  </ul>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">PRIVACY</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Private by default</h2>
+                  <ul className="signal-list">
+                    <li>No account needed.</li>
+                    <li>No message history stored.</li>
+                    <li>Shared results do not include the original message.</li>
+                  </ul>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">DEPLOYMENT &amp; LINKS</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Use it / view it</h2>
+                  <p style={{ color: 'var(--gq-ink-soft)', marginBottom: 14 }}>
+                    Live app and source code:
+                  </p>
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                    <a className="btn-primary" href="https://unscam.pages.dev" target="_blank" rel="noopener noreferrer">Open Live App</a>
+                    <a className="btn-secondary" href="https://github.com/z99wE/unscam" target="_blank" rel="noopener noreferrer">View Source Code</a>
+                  </div>
+                  <p style={{ marginTop: 14, fontSize: 13, color: 'var(--gq-ink-muted)' }}>
+                    Deployment: Cloudflare Pages (live at unscam.pages.dev).
+                  </p>
+                </article>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="footer">
@@ -543,8 +593,12 @@ export function App() {
               </button>
             ))}
           </nav>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center', fontSize: 13 }}>
+            <a className="footer-link" href="https://unscam.pages.dev" target="_blank" rel="noopener noreferrer">Live app</a>
+            <a className="footer-link" href="https://github.com/z99wE/unscam" target="_blank" rel="noopener noreferrer">Source code</a>
+          </div>
           <p style={{ margin: 0, color: 'var(--gq-ink-muted)', fontSize: 13 }}>
-            Instant Edge Scam Shield • Zero Server Storage
+            Spot scams before you click. Private by default.
           </p>
         </div>
       </footer>
