@@ -18,32 +18,17 @@ front.
 
 ```mermaid
 flowchart TD
-    A["Kaggle / public datasets
-515k scam rows + SMS + HF phishing
-177k unique source library"] --> B["Best-candidate selection
-hard cases: UPI, KYC, digital arrest,
-Hinglish, lookalike domains, threats"]
-    B --> C["OpenRouter decision layer (offline)
-cheap model labels/decides candidates
-1,425 structured decisions"]
-    B --> D["Adaption teacher (offline)
-Invent 205 + Improve 72 + Decisions 207
-+ Adversarial 137 + labeled rows"]
-    C --> E["Merge into training corpus"]
+    A["1. Kaggle + public datasets<br/>515k Kaggle scam rows<br/>UCI SMS + HF phishing<br/>177k unique source library"] --> B["2. Best-candidate selection<br/>Hard cases: UPI/KYC, digital arrest,<br/>Hinglish, lookalike domains, threats"]
+    B --> C["3. OpenRouter decision layer (offline)<br/>Cheap decision model labels best candidates<br/>1,425 structured decisions"]
+    B --> D["4. Adaption teacher (offline)<br/>Invent 205 + Improve 72 + Decisions 207<br/>Adversarial 137 (5s-gap batches)"]
+    C --> E["5. Merge + clean training corpus"]
     D --> E
-    E --> F["Freeze small model (local CPU)
-Signed-hashed n-gram logreg, 4096 dims
-~24k balanced rows"]
-    F --> G["Distilled edge model
-src/model/scam-model.json"]
-    G --> H["Cloudflare Pages + Functions
-Frozen model + deterministic rules
-$0 per user, no LLM runtime dependency"]
-    H --> I["User gets verdict + score + evidence
-+ pre-scam shield + BYOK optional dock"]
-
-    J["Adaption AutoScientist (optional lab)
-train/evaluate custom model"] -. "distill/export best output" .-> E
+    E --> F["6. Adaption AutoScientist (lab)<br/>Upload dataset + objective<br/>Train/evaluate, export best result"]
+    F --> G["7. Freeze small model (local CPU)<br/>npm run train<br/>Signed-hashed n-gram logreg"]
+    G --> H["8. Cloudflare Pages + Functions<br/>Frozen model + rules<br/>$0 per user, no LLM runtime"]
+    H --> I["User: verdict + score + evidence<br/>+ pre-scam shield + BYOK (own key)"]
+    H -. "iterate with new scam patterns" .-> B
+    F -. "distill/export decisions" .-> E
 ```
 
 ### What each tool did
