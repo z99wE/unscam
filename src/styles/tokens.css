@@ -286,8 +286,8 @@ body {
   transition: transform 0.14s ease-out;
   background: transparent;
   overflow: hidden;
-  -webkit-mask-image: radial-gradient(circle, black 58%, transparent 70%);
-  mask-image: radial-gradient(circle, black 58%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle, black 46%, transparent 58%);
+  mask-image: radial-gradient(circle, black 46%, transparent 58%);
   animation: orbit-3d 12s ease-in-out infinite;
 }
 

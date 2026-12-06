@@ -160,7 +160,7 @@ export function App() {
                   noiseAmp={0.9}
                 />
               </div>
-              <div className="hero-inner" style={{ position: 'relative', zIndex: 2 }}>
+              <div className="hero-inner" style={{ position: 'relative' }}>
                 <div>
                   <h1 id="hero-title" className="display-xl">
                     Stop digital scams before you click.
