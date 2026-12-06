@@ -30,6 +30,10 @@ const CAROUSEL_ITEMS = [
   { title: 'Biometric Radar Lens', image: '/assets/biometric-lens.jpg' },
   { title: 'Encrypted Data Cube', image: '/assets/encrypted-cube.jpg' },
   { title: 'Liquid-Chrome Shield', image: '/assets/hero-shield.jpg' },
+  { title: 'Neural Node Sphere', image: '/assets/neural-node.jpg' },
+  { title: 'Firewall Barrier Gate', image: '/assets/firewall-gate.jpg' },
+  { title: 'Edge Processor Blade', image: '/assets/edge-blade.jpg' },
+  { title: 'Cryptographic Token', image: '/assets/hardware-token.jpg' },
 ];
 
 export function App() {
