@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T09:23:01Z",
+  "trainedAt": "2026-12-06T09:36:22Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,30 +10,30 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "677dd6d5dd7f931d05c42ae0de7c27255066ff0509d96c3a59fdd20cf4641233"
+    "sha256": "ca7dadcb8b0cebeedb26c19c93db0c99bfff3fa2367bb88cb25053051a231452"
   },
   "corpus": {
-    "examples": 22284,
-    "scam": 11142,
-    "safe": 11142,
-    "sourceLibraryRows": 117310,
-    "sha256": "78cb562d9e96ee022a0e3e26aed7b210bc6788bfc07a6080f4feea99cf23f750"
+    "examples": 22784,
+    "scam": 11392,
+    "safe": 11392,
+    "sourceLibraryRows": 177063,
+    "sha256": "e007f6bff6f909161abd7fe5da9a2b5feddc4683ea32d768c0fb2717c5423008"
   },
   "holdout": {
-    "examples": 4540,
-    "accuracy": 0.9306,
-    "precision": 0.8979,
-    "recall": 0.9668,
-    "f1": 0.9311,
-    "truePositive": 2129,
-    "trueNegative": 2096,
-    "falsePositive": 242,
-    "falseNegative": 73
+    "examples": 4581,
+    "accuracy": 0.9103,
+    "precision": 0.8756,
+    "recall": 0.9563,
+    "f1": 0.9142,
+    "truePositive": 2189,
+    "trueNegative": 1981,
+    "falsePositive": 311,
+    "falseNegative": 100
   },
   "pipeline": {
     "source": "Kaggle/public datasets + curated + synthetic multilingual/adversarial",
     "decisionLayer": "OpenRouter cheap decision model (offline labeling/decision JSON)",
-    "teacher": "Adaption offline teacher (hard-case labeling + adversarial generation)",
+    "teacher": "Adaption offline teacher (hard-case decisions + adversarial generation + labeling)",
     "frozenModel": "Local CPU-trained hashed n-gram logreg, deployed to Cloudflare",
     "runtime": "Cloudflare only, no LLM/runtime dependency"
   },
@@ -41,13 +41,14 @@
     "adaption": {
       "used": true,
       "mode": "offline-only",
-      "labelledRows": 71,
-      "generatedRows": 150
+      "labelledRows": 86,
+      "generatedRows": 182,
+      "decisionRows": 19
     },
     "openrouter": {
       "used": true,
       "mode": "offline-only",
-      "labelledRows": 500,
+      "labelledRows": 837,
       "model": "deepseek/deepseek-chat"
     }
   }
