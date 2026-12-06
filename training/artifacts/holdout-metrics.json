@@ -1,11 +1,11 @@
 {
-  "examples": 4687,
-  "accuracy": 0.907,
-  "precision": 0.8682,
-  "recall": 0.9599,
-  "f1": 0.9117,
-  "truePositive": 2252,
-  "trueNegative": 1999,
-  "falsePositive": 342,
-  "falseNegative": 94
+  "examples": 4771,
+  "accuracy": 0.9128,
+  "precision": 0.8862,
+  "recall": 0.9466,
+  "f1": 0.9154,
+  "truePositive": 2251,
+  "trueNegative": 2104,
+  "falsePositive": 289,
+  "falseNegative": 127
 }

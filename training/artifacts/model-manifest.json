@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T09:59:03Z",
+  "trainedAt": "2026-12-06T10:19:05Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,30 +10,30 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "5c32d201567cb2fa51f7522173f2d8631f3e3a030ed676e50b086bdb0b50e904"
+    "sha256": "222dc785c616b7c12e21a88c2717a28f0a2e020ce2988c7cc342d745ad54fc5b"
   },
   "corpus": {
-    "examples": 23302,
-    "scam": 11651,
-    "safe": 11651,
+    "examples": 23672,
+    "scam": 11836,
+    "safe": 11836,
     "sourceLibraryRows": 177063,
-    "sha256": "e85dea1f322a23685cb5bcb9f1a60d67b215bfc6f82b85dcf4339daba543b741"
+    "sha256": "6655cb93df08657e23c0df45c918ac110c59df87fa96f2f34a71df97924b2f8d"
   },
   "holdout": {
-    "examples": 4687,
-    "accuracy": 0.907,
-    "precision": 0.8682,
-    "recall": 0.9599,
-    "f1": 0.9117,
-    "truePositive": 2252,
-    "trueNegative": 1999,
-    "falsePositive": 342,
-    "falseNegative": 94
+    "examples": 4771,
+    "accuracy": 0.9128,
+    "precision": 0.8862,
+    "recall": 0.9466,
+    "f1": 0.9154,
+    "truePositive": 2251,
+    "trueNegative": 2104,
+    "falsePositive": 289,
+    "falseNegative": 127
   },
   "pipeline": {
     "source": "Kaggle/public datasets + curated + synthetic multilingual/adversarial",
     "decisionLayer": "OpenRouter cheap decision model (offline labeling/decision JSON)",
-    "teacher": "Adaption offline teacher (hard-case decisions + adversarial generation + labeling)",
+    "teacher": "Adaption offline teacher (Invent + Improve + hard-case decisions + adversarial generation + labeling)",
     "frozenModel": "Local CPU-trained hashed n-gram logreg, deployed to Cloudflare",
     "runtime": "Cloudflare only, no LLM/runtime dependency"
   },
@@ -43,6 +43,8 @@
       "mode": "offline-only",
       "labelledRows": 86,
       "generatedRows": 287,
+      "inventRows": 205,
+      "improveRows": 72,
       "decisionRows": 117
     },
     "openrouter": {
