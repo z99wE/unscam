@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EdgeTriage } from './components/EdgeTriage';
 import FaultyTerminal from './components/FaultyTerminal';
 import { SpectralTiles } from './components/SpectralTiles';
 import { StoryStoryboard } from './components/StoryStoryboard';
@@ -515,22 +516,9 @@ export function App() {
                 Two-Layer Defense
               </h1>
               <p className="card-sub" style={{ marginBottom: 28 }}>
-                Running on Cloudflare Pages &amp; Workers free tier.
+                Three-stage automated triage running at the edge with zero server storage.
               </p>
-              <div className="grid-cards">
-                <article className="card-surface">
-                  <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 1: Edge Forensics</h2>
-                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
-                    16+ brand impersonation guards, Punycode (xn--) detection, @ credential-masking, and zero-width character checks.
-                  </p>
-                </article>
-                <article className="card-dark">
-                  <h2 className="card-heading" style={{ fontSize: 20 }}>Layer 2: Behavioral Analysis</h2>
-                  <p style={{ fontSize: 14 }}>
-                    Optional deep behavioral reasoning with automatic PII redaction and graceful offline fallback.
-                  </p>
-                </article>
-              </div>
+              <EdgeTriage />
             </div>
           </section>
         )}
