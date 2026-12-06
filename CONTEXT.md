@@ -9,7 +9,7 @@ suspicious SMS, email, offer or URL; a committed distilled model plus determinis
 a verdict, a 0–100 score, evidence, the con's kill chain and next steps; an optional Adaption Labs
 teacher adds a plain-English explanation and is never needed at runtime.
 
-- **Live deployment:** https://55384885.unscam.pages.dev
+- **Live deployment:** https://unscam.pages.dev (deployment https://943e5ee6.unscam.pages.dev)
 - **Local repo:** `/Users/souvikchakraborty/shippa/unScam` (branch `main`, no remote configured yet)
 - **Design system:** `betterment.design.md` — navy `#000b50`, cream `#f9f0e2`, cobalt `#1d6ae5`,
   gold `#ffc729` as a background accent only, serif display headings, 20px cards, 3px buttons.
@@ -26,7 +26,7 @@ teacher adds a plain-English explanation and is never needed at runtime.
 - Lighthouse on the built app: **100 accessibility / 100 best practices / 100 SEO**.
 - Offline shell verified with the dev server stopped: the app mounts from `unscam-shell-v2` and a
   scan falls back to the in-browser engine with a visible "analysed locally" notice.
-- No git remote; all work is uncommitted until an explicit push decision.
+- No git remote; the work is committed locally (`9ef0928`) and deployed from that tree.
 - `gh` is authenticated as `z99wE` with `repo` + `workflow` scopes, so no re-auth is needed.
 
 ## Architecture
@@ -145,11 +145,13 @@ npx wrangler pages deploy dist --project-name=unscam --branch=main
 
 ## Pending user actions
 
-1. **Push decision.** A remote is not configured. To publish:
+1. **Push decision (not taken).** A remote is still not configured; the commit is local and the
+   build is deployed directly. To publish later:
    `gh repo create unscam --public --source=. --push` (needs explicit confirmation — the repo would
    become publicly visible).
-2. **Optional Adaption Labs key.** Add `ADAPTION_API_KEY` in Cloudflare Pages → Settings →
-   Environment variables, or `.dev.vars` locally. Without it unScam is fully functional on the edge
-   engine and the UI says so. Set `AI_ENABLED=false` to guarantee spend stays at zero.
+2. **Optional Adaption Labs key.** Production is currently deployed with `aiConfigured:false`, so the
+   AI explanation is off and the edge engine does all the work. Add `ADAPTION_API_KEY` in Cloudflare
+   Pages → Settings → Environment variables (then redeploy) or `.dev.vars` locally. Set
+   `AI_ENABLED=false` to guarantee spend stays at zero even if a key is added.
 3. **CI secrets.** Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before relying on the
    GitHub Actions deploy job.
