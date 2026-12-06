@@ -546,6 +546,12 @@ body {
   cursor: pointer;
 }
 
+.ai-toggle input[type='checkbox'] {
+  accent-color: var(--gq-orange);
+  width: 16px;
+  height: 16px;
+}
+
 /* Verdict (Dark Glassmorphic Branded) */
 .verdict-banner {
   border-radius: var(--radius-md);
