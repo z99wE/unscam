@@ -65,11 +65,41 @@ export function CyberSnake() {
     if (!running) setRunning(true);
   }
 
+  function stepTowardFood() {
+    const snake = snakeRef.current;
+    const head = snake[0]!;
+    const f = foodRef.current;
+    const dx = Math.sign(f.x - head.x);
+    const dy = Math.sign(f.y - head.y);
+    const stepDir = dx !== 0 ? { x: dx, y: 0 } : { x: 0, y: dy || 1 };
+    dirRef.current = stepDir;
+    const next = {
+      x: Math.max(0, Math.min(GRID - 1, head.x + stepDir.x)),
+      y: Math.max(0, Math.min(GRID - 1, head.y + stepDir.y)),
+    };
+    const nextSnake = [next, ...snake];
+    if (next.x === f.x && next.y === f.y) {
+      setScore((s) => s + 25);
+      foodRef.current = randomFood(nextSnake);
+    } else {
+      nextSnake.pop();
+    }
+    snakeRef.current = nextSnake;
+  }
+
   function handleQuizAnswer(choice: 'scam' | 'safe') {
     if (quizGuess !== null || gameOver || won) return;
     setQuizGuess(choice);
     if (choice === currentCase.label) {
       setScore((s) => s + 50);
+      stepTowardFood();
+      stepTowardFood();
+      // Move target 1 step ahead so the snake keeps chasing it
+      const f = foodRef.current;
+      foodRef.current = {
+        x: (f.x + 1) % GRID,
+        y: (f.y + (Math.random() > 0.5 ? 1 : 0)) % GRID,
+      };
       setWins((w) => {
         const nextW = w + 1;
         if (nextW >= 5) {
@@ -271,6 +301,18 @@ export function CyberSnake() {
               )}
             </div>
           )}
+
+          <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--gq-hairline)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--gq-ink-muted)' }}>
+              STEER SNAKE
+            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className="sample-chip" onClick={() => setDirection({ x: -1, y: 0 })} aria-label="Steer Left">←</button>
+              <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: -1 })} aria-label="Steer Up">↑</button>
+              <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: 1 })} aria-label="Steer Down">↓</button>
+              <button type="button" className="sample-chip" onClick={() => setDirection({ x: 1, y: 0 })} aria-label="Steer Right">→</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
