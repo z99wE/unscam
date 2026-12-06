@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FaultyTerminal from './components/FaultyTerminal';
 import { SpectralTiles } from './components/SpectralTiles';
 import { StoryStoryboard } from './components/StoryStoryboard';
 import { TerminalNoise } from './components/TerminalNoise';
@@ -138,8 +139,27 @@ export function App() {
       <main id="main-content">
         {activePage === 'scanner' && (
           <>
-            <section className="band-canvas" aria-labelledby="hero-title">
-              <div className="hero-inner">
+            <section className="band-canvas" aria-labelledby="hero-title" style={{ position: 'relative', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', inset: 0, opacity: 0.42, pointerEvents: 'none' }}>
+                <FaultyTerminal
+                  tint="#F97316"
+                  glyphs="blocks"
+                  scale={2.1}
+                  digitSize={2.7}
+                  timeScale={2.5}
+                  brightness={0.8}
+                  glow={0.5}
+                  persistence={0.5}
+                  mouseStrength={0.3}
+                  mouseGlow={0.6}
+                  curvature={0.07}
+                  vignette={0.25}
+                  clickEffect="glitch"
+                  scanlineIntensity={0.2}
+                  noiseAmp={0.9}
+                />
+              </div>
+              <div className="hero-inner" style={{ position: 'relative', zIndex: 2 }}>
                 <div>
                   <h1 id="hero-title" className="display-xl">
                     Stop digital scams before you click.
