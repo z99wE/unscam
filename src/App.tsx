@@ -359,7 +359,7 @@ export function App() {
                 <a
                   href="#scanner-box"
                   className="btn-secondary"
-                  style={{ background: '#ffffff', color: '#2d2f33', borderColor: '#ffffff' }}
+                  style={{ background: '#000000', color: '#ffffff', borderColor: '#000000' }}
                 >
                   Scan Now
                 </a>

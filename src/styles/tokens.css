@@ -1,14 +1,14 @@
 :root {
-  /* Groq Hot-Orange Design System */
+  /* Jet Black + Hot Orange */
   --gq-orange: #f43e01;
   --gq-orange-pressed: #c23101;
-  --gq-canvas: #f3f3ee;
-  --gq-elevated: #e8e8de;
-  --gq-surface: #ffffff;
-  --gq-charcoal: #2d2f33;
-  --gq-ink-soft: #69695d;
-  --gq-ink-muted: #52524a;
-  --gq-hairline: #cecebf;
+  --gq-canvas: #000000;
+  --gq-elevated: #0a0a0c;
+  --gq-surface: #111114;
+  --gq-charcoal: #ffffff;
+  --gq-ink-soft: #b5b5bd;
+  --gq-ink-muted: #a3a3ad;
+  --gq-hairline: #26262c;
   --gq-on-dark: #ffffff;
 
   /* Semantic Risk Tokens */
@@ -135,7 +135,7 @@ body {
 }
 
 .nav-tab[aria-current='page'] {
-  background: var(--gq-charcoal);
+  background: var(--gq-orange);
   color: var(--gq-on-dark);
 }
 
@@ -234,8 +234,8 @@ body {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--gq-surface);
-  color: var(--gq-orange);
+  background-color: var(--gq-orange-pressed);
+  color: var(--gq-on-dark);
 }
 
 .btn-primary:disabled {
@@ -397,8 +397,9 @@ body {
 }
 
 .card-dark {
-  background: var(--gq-charcoal);
+  background: #000000;
   color: var(--gq-on-dark);
+  border: 1px solid var(--gq-hairline);
   border-radius: var(--radius-md);
   padding: 24px;
 }
@@ -440,9 +441,9 @@ body {
 }
 
 .channel-tab[aria-pressed='true'] {
-  background: var(--gq-charcoal);
+  background: var(--gq-orange);
   color: var(--gq-on-dark);
-  border-color: var(--gq-charcoal);
+  border-color: var(--gq-orange);
 }
 
 .scanner-textarea {
