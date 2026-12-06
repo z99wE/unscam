@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T08:33:34Z",
+  "trainedAt": "2026-12-06T08:37:23Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,30 +10,30 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "49f6995f36c4cb424443f42dfb337ad54d6e2d30473e6a2ecc7b27a5ccc1e1f2"
+    "sha256": "ac1852ac11f669672fa75e8504b11e70baa80d1c6bba4408f8697ba6f49bb9e5"
   },
   "corpus": {
-    "examples": 30212,
-    "scam": 15109,
-    "safe": 15103,
+    "examples": 30231,
+    "scam": 15125,
+    "safe": 15106,
     "sourceLibraryRows": 75884,
-    "sha256": "2fd94abb6df124b8b03abc38ef031629995ed762be35d3d7fca13df9f56250d7"
+    "sha256": "a71cd52560ff0b5f9e1b0ec9a63f63517e5f0e1475edd58aef155eafb52264bf"
   },
   "holdout": {
     "examples": 6227,
-    "accuracy": 0.9536,
-    "precision": 0.9149,
+    "accuracy": 0.9366,
+    "precision": 0.8871,
     "recall": 0.9997,
-    "f1": 0.9554,
+    "f1": 0.94,
     "truePositive": 3096,
-    "trueNegative": 2842,
-    "falsePositive": 288,
+    "trueNegative": 2736,
+    "falsePositive": 394,
     "falseNegative": 1
   },
   "focus": [
     "global phishing/smishing/fraud",
     "India digital-payment, UPI, KYC, bank-impersonation scams (teacher-labeled offline batch)",
-    "multilingual scam patterns (English/Hindi/Hinglish/Spanish/French templates)"
+    "multilingual scam patterns (English, Hindi, Hinglish, Spanish, French)"
   ],
   "teacher": {
     "used": true,
@@ -41,6 +41,6 @@
     "model": "deepseek-v4-flash",
     "mode": "offline-labeling-only",
     "runtimeDependency": false,
-    "notes": "Small capped batch; labels reviewed/merged into corpus; no runtime calls."
+    "notes": "Capped batches; 22+19 initial labels + 19 from 500-row sample batch before rate limits; no runtime calls."
   }
 }
