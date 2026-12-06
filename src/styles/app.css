@@ -242,41 +242,46 @@
 }
 
 .btn-primary {
-  background-color: var(--bt-cobalt);
-  color: var(--bt-white);
-  border: 1px solid var(--bt-cobalt);
-  padding: 13px 22px;
-  min-height: 48px;
+  background-color: var(--bt-gold);
+  color: var(--bt-ink-dark);
+  border: 1px solid #dd9001;
+  padding: 12px 22px;
+  min-height: 44px;
+  font-weight: 700;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--bt-cobalt-dark);
-  border-color: var(--bt-cobalt-dark);
+  background-color: #dd9001;
+  border-color: #b17816;
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: #c98901;
 }
 
 .btn-secondary {
-  background: transparent;
-  color: var(--bt-white);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  padding: 13px 20px;
-  min-height: 48px;
+  background: var(--bt-white);
+  color: var(--bt-ink-dark);
+  border: 1px solid var(--bt-hairline-strong);
+  padding: 12px 20px;
+  min-height: 44px;
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.85);
+  background: #f3f4ef;
+  border-color: #9b9c92;
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--bt-navy);
+  color: var(--bt-ink-dark);
   border: 1px solid var(--bt-hairline-strong);
   padding: 11px 16px;
   min-height: 44px;
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(0, 11, 80, 0.05);
+  background: rgba(35, 37, 29, 0.05);
 }
 
 .btn-secondary-dark {

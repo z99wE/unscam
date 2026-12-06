@@ -1,59 +1,58 @@
 /* ------------------------------------------------------------------ */
-/* Design tokens — Betterment-derived system (see betterment.design.md) */
+/* Design tokens — PostHog-inspired system (see newcreative.design.md)  */
 /* ------------------------------------------------------------------ */
 
 :root {
   /* Brand */
-  --bt-navy: #000b50;
-  --bt-navy-deep: #000736;
-  --bt-navy-soft: #0b1a6b;
-  --bt-cobalt: #1d6ae5;
-  --bt-cobalt-dark: #1658c4;
-  --bt-cobalt-light: #5790eb;
-  --bt-gold: #ffc729;
+  --bt-navy: #23251d;          /* ink / dark surfaces */
+  --bt-navy-deep: #1a1c16;
+  --bt-navy-soft: #33342d;
+  --bt-cobalt: #1d4ed8;        /* link blue */
+  --bt-cobalt-dark: #1a45bf;
+  --bt-cobalt-light: #4a7be8;
+  --bt-gold: #f7a501;          /* primary CTA yellow */
 
   /* Surfaces */
-  --bt-cream: #f9f0e2;
+  --bt-cream: #eeefe9;         /* canvas */
   --bt-white: #ffffff;
-  --bt-surface: #fcfcfd;
+  --bt-surface: #fcfcfa;
 
   /* Ink */
-  --bt-ink-dark: #212121;
-  --bt-ink-muted: #5c5c5c;
-  --bt-hairline: rgba(0, 11, 80, 0.14);
-  --bt-hairline-strong: rgba(0, 11, 80, 0.28);
+  --bt-ink-dark: #23251d;
+  --bt-ink-muted: #4d4f46;
+  --bt-hairline: #dcdfd2;
+  --bt-hairline-strong: #bfc1b7;
 
   /* Semantic risk */
-  --risk-safe: #0f7b4c;
-  --risk-safe-bg: #e7f6ee;
-  --risk-safe-border: rgba(15, 123, 76, 0.28);
-  --risk-suspicious: #8a4f00;
+  --risk-safe: #2c8c66;
+  --risk-safe-bg: #d9eddf;
+  --risk-safe-border: #2c8c66;
+  --risk-suspicious: #b17816;
   --risk-suspicious-bg: #fff5db;
-  --risk-suspicious-border: rgba(138, 79, 0, 0.28);
-  --risk-scam: #b42318;
-  --risk-scam-bg: #fef0ef;
-  --risk-scam-border: rgba(180, 35, 24, 0.28);
+  --risk-suspicious-border: #dd9001;
+  --risk-scam: #cd4239;
+  --risk-scam-bg: #f7d6d3;
+  --risk-scam-border: #cd4239;
 
-  /* Signature compound shadow — navy drop + bevel insets */
+  /* Card shadow — softer, warm */
   --btm-card-shadow:
-    0 10.244px 28px rgba(0, 11, 80, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -2px 0 rgba(0, 11, 80, 0.08);
+    0 2px 8px rgba(35, 37, 29, 0.08),
+    0 1px 2px rgba(35, 37, 29, 0.06);
 
   /* Type */
-  --font-display: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Radii — soft cards, sharp buttons */
-  --radius-xs: 3px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
   --radius-pill: 9999px;
 
   /* Spacing (8px base) */
-  --space-xs: 5px;
+  --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
   --space-base: 16px;
@@ -94,10 +93,14 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
-  color: var(--bt-ink-dark);
+  color: var(--bt-ink-muted);
   background-color: var(--bt-cream);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  color: var(--bt-ink-dark);
 }
 
 h1,
@@ -110,11 +113,11 @@ ol {
 }
 
 a {
-  color: var(--bt-cobalt-dark);
+  color: var(--bt-cobalt);
 }
 
 :focus-visible {
-  outline: 3px solid var(--bt-cobalt);
+  outline: 3px solid rgba(59,130,246,0.5);
   outline-offset: 2px;
   border-radius: 2px;
 }
