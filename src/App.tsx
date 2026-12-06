@@ -219,7 +219,6 @@ export function App() {
               <div className="container">
                 <div className="workspace-grid">
                   <form className="card-surface" onSubmit={handleAnalyze}>
-                    <span className="overline">INPUT</span>
                     <h2 className="card-heading">Inspect Suspicious Content</h2>
                     <p className="card-sub">
                       Choose a channel or leave on Auto-Detect. Card and SSN
@@ -293,7 +292,6 @@ export function App() {
                   <section className="card-surface" aria-live="polite" aria-label="Analysis Result">
                     {!result ? (
                       <div>
-                        <span className="overline">VERDICT</span>
                         <h2 className="card-heading">Forensic Verdict</h2>
                         <p className="card-sub">
                           Submit a message or click a sample on the left to see
