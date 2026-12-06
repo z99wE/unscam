@@ -7,3 +7,4 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 .tmp-browser/
 .DS_Store
+molten-ink-template-v3.zip
