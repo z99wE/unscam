@@ -4,14 +4,16 @@ import FaultyTerminal from './components/FaultyTerminal';
 import { SpectralTiles } from './components/SpectralTiles';
 import { StoryStoryboard } from './components/StoryStoryboard';
 import { TerminalNoise } from './components/TerminalNoise';
+import { ShieldBuilder } from './components/ShieldBuilder';
 import { SAMPLE_CASES } from './data/samples';
 import { runEdgeForensics } from './lib/forensics';
 import type { ContentChannel, ScamAnalysisResult } from './types/scam';
 
-type PageId = 'scanner' | 'vault' | 'story' | 'playbook' | 'lab';
+type PageId = 'scanner' | 'play' | 'vault' | 'story' | 'playbook' | 'lab';
 
 const PAGES: Array<{ id: PageId; label: string }> = [
   { id: 'scanner', label: 'Scanner' },
+  { id: 'play', label: 'Play' },
   { id: 'vault', label: 'Threat Vault' },
   { id: 'story', label: 'How We Built It' },
   { id: 'playbook', label: 'Playbook' },
@@ -379,6 +381,8 @@ export function App() {
             </section>
           </>
         )}
+
+        {activePage === 'play' && <ShieldBuilder />}
 
         {activePage === 'vault' && (
           <section className="band-canvas" aria-labelledby="vault-title">

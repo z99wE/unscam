@@ -2506,3 +2506,38 @@ code { background:rgba(13,13,13,0.08); color:#0d0d0d; }
 .coin-glass .coin-face-back { background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(246,212,0,0.35)); }
 .glass-coins-caption { background: #0d0d0d; color:#f6d400; border-color:#0d0d0d; }
 .glass-coins-caption-dot { background:#f6d400; box-shadow:0 0 0 4px rgba(246,212,0,0.2); }
+
+/* Shield Builder game */
+.play-section { padding: 56px 20px 72px; }
+.play-layout { display:grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap:24px; align-items:start; margin-top:24px; }
+.play-stats { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; font-size:14px; }
+.play-stat { color: inherit; }
+.shield-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin:18px 0; }
+.shield-block {
+  position:relative; aspect-ratio:1; border-radius:10px; background:#2a2a2a; border:2px solid #3a3a3a;
+  display:flex; align-items:end; justify-content:center; padding:10px; overflow:visible;
+}
+.shield-block .shield-stud {
+  position:absolute; top:-7px; width:18px; height:10px; background:#3a3a3a; border-radius:6px 6px 0 0; border:2px solid #4a4a4a; border-bottom:0;
+}
+.shield-block .shield-stud:nth-child(1){ left:14%; }
+.shield-block .shield-stud:nth-child(2){ left:36%; }
+.shield-block .shield-stud:nth-child(3){ left:58%; }
+.shield-block .shield-stud:nth-child(4){ left:76%; }
+.shield-block.placed { background:#f6d400; border-color:#d4b400; transform: translateY(-2px); }
+.shield-block.placed .shield-stud { background:#ffe54a; border-color:#d4b400; }
+.shield-block.cracked { background:#5a1f1a; border-color:#8a3a33; }
+.shield-block.cracked .shield-stud { background:#7a3a33; border-color:#8a3a33; }
+.shield-block-label { font-size:10px; font-weight:800; letter-spacing:0.08em; color:#0d0d0d; text-align:center; }
+.shield-block.cracked .shield-block-label { color:#ffd7d2; }
+.play-status { margin:8px 0 16px; font-weight:600; }
+.play-round { font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; }
+.play-message { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:20px; margin-bottom:18px; }
+.play-message-text { font-size:20px; line-height:1.45; color:inherit; margin:0; }
+.play-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.play-result { margin-top:8px; }
+.play-result-head { font-size:20px; font-weight:700; margin-bottom:10px; }
+.play-result-line { margin:0 0 8px; line-height:1.55; }
+.play-result.good .play-result-head { color:#7de3b3; }
+.play-result.bad .play-result-head { color:#ffb0aa; }
+@media (max-width: 900px) { .play-layout { grid-template-columns: 1fr; } }
