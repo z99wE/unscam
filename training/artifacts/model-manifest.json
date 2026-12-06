@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T08:48:49Z",
+  "trainedAt": "2026-12-06T08:59:26Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,25 +10,25 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "5622d9d182ab74d23bc320affdcd2061a7be184800b974c78031de9220213083"
+    "sha256": "a4749e3e5ec72f520706f914525d0963d6152a1994b17a37b21e5a71c15031c0"
   },
   "corpus": {
-    "examples": 21420,
-    "scam": 10710,
-    "safe": 10710,
+    "examples": 21442,
+    "scam": 10721,
+    "safe": 10721,
     "sourceLibraryRows": 117310,
-    "sha256": "701e959d1cda78b5b83d333acb66ae201463f57ef7e1ec31f3a131b217fd93ec"
+    "sha256": "3f66fd3569ff8578b655208ed257cfd09726c7bb069ef12828ace7d62605f02c"
   },
   "holdout": {
-    "examples": 4312,
-    "accuracy": 0.9529,
-    "precision": 0.9287,
-    "recall": 0.9792,
-    "f1": 0.9533,
-    "truePositive": 2071,
-    "trueNegative": 2038,
-    "falsePositive": 159,
-    "falseNegative": 44
+    "examples": 4498,
+    "accuracy": 0.9578,
+    "precision": 0.9417,
+    "recall": 0.9754,
+    "f1": 0.9583,
+    "truePositive": 2181,
+    "trueNegative": 2127,
+    "falsePositive": 135,
+    "falseNegative": 55
   },
   "focus": [
     "global phishing/smishing/fraud",
@@ -42,8 +42,8 @@
     "model": "deepseek-v4-flash",
     "mode": "offline-teacher-labeling-and-generation-only",
     "runtimeDependency": false,
-    "adaptionLabelledRows": 56,
+    "adaptionLabelledRows": 71,
     "adaptionGeneratedRows": 150,
-    "notes": "Adaption used offline only (chat completions API) to teacher-label hard examples and generate adversarial multilingual scam/safe examples. Rate-limited by upstream 429; batches were capped. No runtime calls."
+    "notes": "Adaption used offline only (chat completions API) to teacher-label hard examples and generate adversarial multilingual scam/safe examples. Rate-limited by upstream 429; batches capped/resumed slowly. No runtime calls."
   }
 }
