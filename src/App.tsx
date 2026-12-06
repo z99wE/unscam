@@ -141,7 +141,6 @@ export function App() {
             <section className="band-canvas" aria-labelledby="hero-title">
               <div className="hero-inner">
                 <div>
-                  <span className="overline">EDGE SCAM SHIELD</span>
                   <h1 id="hero-title" className="display-xl">
                     Stop digital scams before you click.
                   </h1>
