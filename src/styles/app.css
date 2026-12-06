@@ -2541,3 +2541,15 @@ code { background:rgba(13,13,13,0.08); color:#0d0d0d; }
 .play-result.good .play-result-head { color:#7de3b3; }
 .play-result.bad .play-result-head { color:#ffb0aa; }
 @media (max-width: 900px) { .play-layout { grid-template-columns: 1fr; } }
+/* Shield Builder (current component classes) */
+.sb-shell{display:grid;gap:20px}
+.sb-hud{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.sb-stats{display:flex;gap:10px;flex-wrap:wrap}
+.sb-stat-pill{border:1px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:999px;font-size:12px;letter-spacing:.06em}
+.sb-shield-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sb-brick{min-height:88px;border-radius:10px;border:2px solid #3a3a3a;background:#1d1d1d;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px}
+.sb-brick-filled{background:#f6d400;border-color:#d4b400}
+.sb-stud{width:22px;height:10px;border-radius:6px 6px 0 0;background:#4a4a4a;display:inline-block}
+.sb-brick-filled .sb-stud{background:#ffe86a}
+.sb-cracked .sb-brick:not(.sb-brick-filled){border-color:#8a3a33}
+@media (max-width:700px){.sb-shield-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

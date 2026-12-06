@@ -1,85 +1,38 @@
-export interface ShieldBuilderCase {
+export type ShieldBuilderCase = {
   id: string;
   text: string;
   label: 'scam' | 'safe';
   tactic: string;
   reason: string;
   action: string;
-}
+};
 
-/**
- * TODO: Plug in AutoScientist-exported dataset/cases here.
- * Replace or map the raw AutoScientist JSON/CSV records into `ShieldBuilderCase[]`
- * inside `loadShieldBuilderCases()` without changing ShieldBuilder.tsx.
- */
-export const PLACEHOLDER_SHIELD_CASES: ShieldBuilderCase[] = [
-  {
-    id: 'sb-1',
-    text: 'URGENT: Your Chase account is locked. Verify your SSN within 2 hours at https://chase-verify-now.xyz',
-    label: 'scam',
-    tactic: 'Urgency + Brand Impersonation',
-    reason: 'Uses artificial time pressure and a lookalike .xyz domain instead of chase.com.',
-    action: 'Delete the message and open chase.com directly in a new tab.',
-  },
-  {
-    id: 'sb-2',
-    text: 'Your monthly statement is ready. Sign in at https://www.paypal.com/myaccount/statements to review.',
-    label: 'safe',
-    tactic: 'Official Domain Notice',
-    reason: 'Points directly to the official paypal.com domain with no credential or urgency trap.',
-    action: 'Safe to ignore or check via your normal bookmark.',
-  },
-  {
-    id: 'sb-3',
-    text: 'Congrats! You won 2.5 ETH. Enter your 12-word recovery phrase at http://192.168.1.45/claim to unlock.',
-    label: 'scam',
-    tactic: 'Seed-Phrase Theft + Raw IP',
-    reason: 'No legitimate airdrop ever asks for your 12-word recovery phrase or uses a raw IP link.',
-    action: 'Never share your seed phrase; block and report the sender.',
-  },
-  {
-    id: 'sb-4',
-    text: 'USPS: Package #940011 held at customs. Pay $2.99 release fee via gift card at https://usps-fee.top',
-    label: 'scam',
-    tactic: 'Advance-Fee + Gift Card Lure',
-    reason: 'Real postal carriers do not collect fees via gift cards or .top domains.',
-    action: 'Ignore the link and track packages only on usps.com.',
-  },
-  {
-    id: 'sb-5',
-    text: 'Your Apple ID was used to sign in on a new MacBook. If this was you, no action is needed.',
-    label: 'safe',
-    tactic: 'Standard Security Alert',
-    reason: 'Informational alert with no suspicious link, no password request, and no pressure.',
-    action: 'If you recognize the sign-in, no action is needed; otherwise check Settings.',
-  },
-  {
-    id: 'sb-6',
-    text: 'IRS Final Notice: Arrest warrant issued for unpaid tax. Call 1-800-555-0199 immediately to settle via Zelle.',
-    label: 'scam',
-    tactic: 'Government Intimidation',
-    reason: 'The IRS never threatens arrest by text/call or demands Zelle payments.',
-    action: 'Hang up or block; verify tax status only at irs.gov.',
-  },
-  {
-    id: 'sb-7',
-    text: 'Your library book "Clean Code" is due tomorrow. Renew online at https://nypl.org/account.',
-    label: 'safe',
-    tactic: 'Routine Reminder',
-    reason: 'Uses the official library domain with no payment or sensitive data request.',
-    action: 'Renew through your normal library account.',
-  },
-  {
-    id: 'sb-8',
-    text: 'HR Update: Confirm your direct-deposit bank routing number before 5 PM at https://hr-payroll-update.click',
-    label: 'scam',
-    tactic: 'Payroll Phishing',
-    reason: 'Uses a disposable .click domain and tight deadline to steal payroll credentials.',
-    action: 'Verify any payroll change in person or via your internal company portal.',
-  },
+// Alias for compatibility
+export type ShieldCase = ShieldBuilderCase;
+
+// Placeholder cases. Replace/extend with AutoScientist-exported cases when ready.
+// AutoScientist adapter: adaption_qwen3_5_4b_scam_detection_messages_e85a992d.tgz
+// Use scripts/run_autoscientist_teacher.py on a GPU to generate:
+//   - training/autoscientist_teacher_labels.jsonl
+//   - src/data/shieldBuilderCases.json
+// Then map/import the JSON here.
+export const SHIELD_BUILDER_CASES: ShieldBuilderCase[] = [
+  { id:'c1', text:'URGENT: Your bank account will be blocked in 30 minutes. Verify KYC now: http://secure-bank-update.example.com', label:'scam', tactic:'Phishing impersonation', reason:'Fake urgency + suspicious link + asks you to act fast.', action:'Do not click. Open the official bank app yourself.' },
+  { id:'c2', text:'Your OTP is 482913. Do not share this code with anyone. Valid for 10 minutes.', label:'safe', tactic:'Normal security message', reason:'It warns you not to share the code and asks for nothing.', action:'Use it only where you requested it.' },
+  { id:'c3', text:'You received a UPI collect request of Rs 9,999. Enter PIN to accept refund.', label:'scam', tactic:'UPI/payment fraud', reason:'Entering UPI PIN sends money; refunds do not need your PIN.', action:'Decline and check with the sender in the real app.' },
+  { id:'c4', text:'Amazon: Your order #402-1182 has been shipped. Track it in the Amazon app.', label:'safe', tactic:'Normal delivery update', reason:'No pressure, no suspicious payment, no credential request.', action:'Track inside the official app if needed.' },
+  { id:'c5', text:'CBI DIGITAL ARREST NOTICE: You are under investigation. Stay on video call and transfer money for verification.', label:'scam', tactic:'Impersonation/threat', reason:'Real agencies do not demand money or video-call "digital arrests".', action:'Hang up. Contact authorities via official numbers.' },
+  { id:'c6', text:'Hi, can we move tomorrow’s meeting to 3 PM? I have a conflict at noon.', label:'safe', tactic:'Normal message', reason:'Ordinary conversation with no risky request.', action:'Reply normally.' },
+  { id:'c7', text:'Congrats! You got a remote job. Pay Rs 1,999 registration fee to receive your offer letter.', label:'scam', tactic:'Job/task scam', reason:'Real jobs don’t ask for upfront fees.', action:'Do not pay. Verify company through official website.' },
+  { id:'c8', text:'Your electricity bill is due tomorrow. Pay via the official provider app or website.', label:'safe', tactic:'Normal reminder', reason:'General reminder without a forced link or threat.', action:'Pay only through the official provider app/site.' },
+  { id:'c9', text:'I sent money by mistake. Please refund it quickly using this QR code.', label:'scam', tactic:'UPI/payment fraud', reason:'QR/collect tricks can make you send money instead of receiving.', action:'Do not scan. Check your balance in the official app.' },
+  { id:'c10', text:'Your package is held at customs. Pay clearance fee here: http://customs-fee-pay.example.com', label:'scam', tactic:'Delivery/customs scam', reason:'Unexpected fee + suspicious link + urgency.', action:'Track using the official courier website yourself.' },
+  { id:'c11', text:'Mum, I changed my number. This is my new one. Save it.', label:'safe', tactic:'Possibly normal, verify', reason:'Could be real, but no money/request pressure yet.', action:'Verify by calling the old number before taking any action.' },
+  { id:'c12', text:'Install AnyDesk so our support team can fix your phone and refund your money now.', label:'scam', tactic:'Remote-access scam', reason:'Remote-access apps let scammers control your device and steal money.', action:'Do not install. Use official support channels.' },
 ];
 
 export function loadShieldBuilderCases(): ShieldBuilderCase[] {
-  // TODO: Swap this return with mapped AutoScientist dataset when ready.
-  return PLACEHOLDER_SHIELD_CASES;
+  // TODO(AutoScientist): when Adaption AutoScientist export is finalized,
+  // import generated JSON here and map to ShieldBuilderCase.
+  return SHIELD_BUILDER_CASES;
 }
