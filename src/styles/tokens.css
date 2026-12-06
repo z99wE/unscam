@@ -197,13 +197,13 @@ body {
   line-height: 1.2;
   letter-spacing: -0.92px;
   margin: 0 0 18px;
-  color: var(--gq-charcoal);
+  color: #ffffff;
 }
 
 .hero-subtitle {
   font-size: 18px;
   line-height: 1.5;
-  color: var(--gq-charcoal);
+  color: #e4e4e7;
   margin: 0 0 28px;
   max-width: 52ch;
 }
@@ -410,6 +410,28 @@ body {
   font-weight: 400;
   letter-spacing: -0.48px;
   margin: 0 0 8px;
+  color: #ffffff;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--gq-orange);
+  width: fit-content;
+  max-width: 100%;
+  animation: typing-h2 1.8s steps(32, end), blink-caret 0.8s step-end infinite;
+}
+
+@keyframes typing-h2 {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 100%;
+  }
+}
+
+@keyframes blink-caret {
+  50% {
+    border-color: transparent;
+  }
 }
 
 .card-sub {
