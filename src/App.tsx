@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CyberSnake } from './components/CyberSnake';
 import { EdgeTriage } from './components/EdgeTriage';
 import FaultyTerminal from './components/FaultyTerminal';
 import { ShieldBuilder } from './components/ShieldBuilder';
@@ -49,6 +50,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScamAnalysisResult | null>(null);
   const [copiedReply, setCopiedReply] = useState(false);
+  const [playMode, setPlayMode] = useState<'shield' | 'snake'>('snake');
 
   async function handleAnalyze(e: React.FormEvent) {
     e.preventDefault();
@@ -387,10 +389,30 @@ export function App() {
         {activePage === 'play' && (
           <section className="band-canvas" aria-labelledby="play-title">
             <div className="container">
-              <h1 id="play-title" className="display-xl">
-                Shield Builder
-              </h1>
-              <ShieldBuilder />
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 24 }}>
+                <h1 id="play-title" className="display-xl" style={{ margin: 0 }}>
+                  {playMode === 'snake' ? 'Cyber Snake' : 'Shield Builder'}
+                </h1>
+                <div className="channel-tabs" style={{ margin: 0 }}>
+                  <button
+                    type="button"
+                    className="channel-tab"
+                    aria-pressed={playMode === 'snake'}
+                    onClick={() => setPlayMode('snake')}
+                  >
+                    Cyber Snake
+                  </button>
+                  <button
+                    type="button"
+                    className="channel-tab"
+                    aria-pressed={playMode === 'shield'}
+                    onClick={() => setPlayMode('shield')}
+                  >
+                    Shield Builder
+                  </button>
+                </div>
+              </div>
+              {playMode === 'snake' ? <CyberSnake /> : <ShieldBuilder />}
             </div>
           </section>
         )}
