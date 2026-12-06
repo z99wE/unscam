@@ -8,7 +8,10 @@ type SignalId =
   | 'unknown-contact'
   | 'too-good'
   | 'threat'
-  | 'asked-click';
+  | 'asked-click'
+  | 'digital-arrest'
+  | 'disconnect'
+  | 'job-task';
 
 interface Signal {
   id: SignalId;
@@ -26,6 +29,9 @@ const SIGNALS: Signal[] = [
   { id: 'too-good', label: 'Prize / refund / job / reward sounds too good', weight: 18, advice: 'If it sounds too good, verify independently. Don’t click claim links.' },
   { id: 'threat', label: 'Threat of arrest / block / disconnection', weight: 20, advice: 'Threats are a pressure tactic. Contact the organisation via official channels.' },
   { id: 'asked-click', label: 'They want you to click a link right now', weight: 16, advice: 'Don’t click. Open the official app or type the website yourself.' },
+  { id: 'digital-arrest', label: 'Police/CBI/courier says “digital arrest” or legal case', weight: 35, advice: 'Real agencies do not do digital arrests or demand money on calls. Hang up and call official numbers.' },
+  { id: 'disconnect', label: 'SIM/electricity/bank will be cut off today', weight: 22, advice: 'Disconnection threats are pressure tactics. Check your official app/bill directly.' },
+  { id: 'job-task', label: 'Job/task/investment asks you to pay or move money first', weight: 28, advice: 'Never pay to get paid. Verify the company independently; avoid Telegram “manager” payment flows.' },
 ];
 
 function decision(score: number): { label: string; tone: string; action: string } {

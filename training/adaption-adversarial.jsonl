@@ -30,3 +30,108 @@
 {"y":0,"t":"Your monthly salary has been credited. PF deduction updated. Payslip available on portal.","source":"adaption-adversarial","kind":"safe"}
 {"y":0,"t":"Transaction of ₹2,000 from your account for electricity bill is successful. Bill paid.","source":"adaption-adversarial","kind":"safe"}
 {"y":0,"t":"Congratulations! You have been selected for the position. Offer details will be shared soon.","source":"adaption-adversarial","kind":"safe"}
+{"y":1,"t":"Maine galti se collect request bhej di, use approve mat karna, warna paisa kat jayega","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Aapka refund aaya hai, UPI PIN daalkar verify karo, link bheja hai","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"QR code scan karo, bas amount 10 daal kar submit karo, paisa aayega","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Collect request reject karo, double paisa wapas milega","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Bank se KYC update ka message aaya hai, link pe click karo warna account band","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Cashback claim karne ke liye UPI PIN share karo, turant credit hoga","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Galti se 500 rupay bhej diye, wapas kar do, warna complaint karunga","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"SBI se special offer hai, abhi UPI PIN se opt-in karo","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Aapka SIP maturity hua hai, claim karne ke liye QR code scan karo aur PIN enter karo","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Sir, this is from Cyber Crime Cell, Mumbai Police. A case has been registered against you for money laundering and illegal online gambling. Your Aadhaar and bank accounts will be frozen immediately. Call this number to verify before legal action.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"This is CBI officer Ravi Kumar. We have a warrant for your arrest under Section 420/120B IPC. You are accused of being involved in a drug trafficking network. To avoid arrest, you must pay a fine of ₹50,000 to the court's account. Failure will lead to detention.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"FedEx Courier: Your parcel containing 5 passports and 2 kg MDMA has been intercepted by NCB. You are liable under NDPS Act. Immediate action required. Contact us to confirm your innocence.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Dear Sir, this is from Enforcement Directorate. A raid will be conducted at your residence tomorrow. You have been summoned for questioning in a money laundering case. To settle this matter, provide your bank details or pay the processing fee.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your internet connection has been used for cyber fraud. This is a notice from DoT to disconnect all services. To resolve this issue, pay a penalty of ₹10,000 immediately, else your name will be added to the criminal database.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"We are from Income Tax Department. You have outstanding tax dues of ₹2,45,000. A warrant for your arrest has been issued. To cancel the warrant, pay the dues via the provided link within 24 hours.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"This is a final reminder from Mumbai Police. You have been found involved in illegal betting apps. A cyber complaint has been filed. To avoid arrest, you must pay ₹25,000 as bail money. Ignore and face consequences.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your Aadhaar linked mobile number is being used for terrorist activities. This is a serious offense. Contact the National Cyber Crime Portal immediately to file a complaint, else your SIM will be blocked and a case will be registered.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Dear customer, your FedEx package has been held due to incorrect address. To update your address and release the package, pay a customs fee of ₹5,000. Failure will result in the package being handed over to police.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Alert: Unusual login detected. Verify your identity at http://online-bank-verify.com to avoid account suspension.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your card was used for $549 at Amazon. If not you, reply with OTP to block.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Bank notification: Your account has been locked. Go to https://secure-bank-account-update.com to restore access.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Visa: A transaction of $1,299.99 was attempted. Call 1800-123-4567 or visit http://visa-security-alert.info to dispute.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"PayPal: We noticed a new device login. Confirm your number by sending OTP to 456789. Do not share.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"IRS: Your tax refund is pending. Update direct deposit at http://irs-refund-claim.net before 24hrs.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Netflix: Your billing failed. Update payment at https://account.netflix-verify.com to continue watching.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Apple: Your iCloud account was signed in on a new device. Verify at http://apple-id-verification.co.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Amazon: Your order cannot be delivered. Check tracking at https://amazon-package-reschedule.com. Reply with OTP to confirm delivery.","source":"adaption-adversarial","kind":"scam"}
+{"y":0,"t":"Your Aadhaar-linked bank account needs KYC update. Visit your bank's official website or branch before March 31 to avoid restrictions.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your UPI PIN will be disabled in 24 hours if not re-entered. Use the app to re-enter securely.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your monthly statement is ready. Check your registered email for the PDF. No action needed if all transactions are yours.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your debit card will expire soon. Your new card will be delivered to your registered address. Confirm via net banking.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your bank account has been credited with ₹5000. Txn ID: 123456. If not done by you, call customer care immediately.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your e-mandate for insurance premium will be charged tomorrow. Ensure sufficient balance or update mandate in app.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your PAN is not linked with Aadhaar. Last date to link is March 31. Link to avoid income tax issues.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your mobile number with bank is being changed. If not requested, contact branch immediately.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your UPI limit has been increased. To set your own limit, go to app settings. No action needed if satisfied.","source":"adaption-adversarial","kind":"safe"}
+{"y":1,"t":"Online typing job se monthly 50k kamao, bas mobile se kaam karo. Registration fees 999 rupees only. Limited seats!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Sir, aapko Telegram par job mil gayi hai. Sirf 5 tasks karne hain aur 2000 rupees bonus. Paise lene ke liye app download karo.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Investment me double paisa: 10,000 lagao, 20,000 pao. Guaranteed profit. Sirf aaj ke liye offer hai, jaldi karo!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Part time job me 5000 rupees daily kamao. No experience needed. Bas ek form bharein aur hamari team se judein.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Crypto trading me invest karo, 1 lakh ki jagah 5 lakh banaoge. Hamare expert bataenge. Joining fee 5000 rupees.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Telegram par video watch karke paise kamao. Har video ka 50 rupees. Minimum withdrawal 100 rupees. Join aaj hi!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Sir, aapki online shopping task complete hui. Reward me 1500 rupees ka gift card mila hai. Claim karne ke liye link par click karein.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Mutual fund me monthly 2000 invest karo, 5 saal me 10 lakh banaoge. Hamari scheme SEBI registered hai. Trust karo, paisa guaranteed.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Task job me sirf 2 ghante kaam karo aur 3000 rupees daily payout pao. Joining bonus 500 rupees. Bas e-wallet number chahiye.","source":"adaption-adversarial","kind":"scam"}
+{"y":0,"t":"Aapka salary account mein credit ho gaya hai. Amount ₹25,000. Thank you for your service.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Job offer confirmed! Company se joining letter bhej diya hai. Please check your email.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Payment received for invoice #123. ₹5,000 aapke account mein transfer kar diye hain.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your transaction of ₹500 has been successful. UPI reference number: 1234567890.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Refund process complete. ₹2,000 aapke bank account mein wapas aa gaye hain.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Monthly stipend issued. Amount ₹15,000. Aapke account mein credit ho gaya.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Invoice payment pending hai. Please clear by 15th. Amount ₹10,000.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Payment approved by company. ₹20,000 transfer ho raha hai. 2-3 din mein clear ho jayega.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your salary for March has been credited. Check bank statement.","source":"adaption-adversarial","kind":"safe"}
+{"y":1,"t":"Your Aadhaar-linked bank account will be suspended. Update KYC now: http://aadhaar-kyc-verify.in","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"PAN card deactivated due to incomplete KYC. Re-validate: http://pan-kyc-update.net","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Aadhaar update required for UPI services. Click: http://aadhaar-seva-kyc.com","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"KYC failed for your mobile wallet. Refresh data: http://kyc-wallet-verify.org","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your PAN-Aadhaar link is pending. Complete now: http://pan-aadhaar-link.in","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Electricity bill KYC pending. Update to avoid disconnection: http://bill-kyc-verify.com","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"LPG subsidy blocked due to Aadhaar KYC mismatch. Fix: http://lpg-kyc-update.in","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Bank account frozen. Submit KYC within 24 hours: http://sbi-kyc-verify.net","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Aadhaar biometric update required. Schedule appointment: http://aadhaar-biometric-kyc.org","source":"adaption-adversarial","kind":"scam"}
+{"y":0,"t":"Dear customer, this is a reminder to complete your Know Your Customer (KYC) update before the stated deadline to avoid any service interruption. Please log in to your account via the official app or website to proceed. Thank you for your cooperation.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Reminder: Your electricity bill for the current cycle is due soon. To avoid late fees, please make the payment through our authorized channels. For assistance, contact customer support. We appreciate your prompt attention.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your monthly subscription payment is scheduled to be processed within the next few days. If you wish to cancel or modify your plan, please do so through your account settings. This is an automated notification.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Notice: Your bank statement shows an outstanding balance on your credit card. Please ensure at least the minimum amount due is paid by the due date. You can review your statement online or contact your branch for details.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"This is a friendly reminder that your insurance premium payment is due. To maintain continuous coverage, please arrange payment via the official payment portal or your agent. We value your business.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Dear policyholder, your premium payment is now overdue. Kindly settle the amount at your earliest convenience to prevent cancellation of your policy. For any queries, reach out to our service team.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Reminder: Your water utility bill payment is pending. Please complete the transaction using the secure payment options available on our website. If you have already paid, kindly disregard this message.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your annual membership fee will be renewed automatically. If you prefer not to renew, please update your preferences before the renewal date. This is a system-generated reminder.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Final notice: Please update your contact information and complete identity verification to comply with regulatory requirements. Access your profile through the official customer portal to take action. We are here to assist you.","source":"adaption-adversarial","kind":"safe"}
+{"y":1,"t":"Your electricity will be disconnected within 2 hours due to non-payment. Call 1800-123-4567 immediately to avoid disconnection.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Airtel SIM disconnection notice: Your number will be deactivated today. Contact our helpline at 9876543210 to update your KYC.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"BESCOM alert: Your meter reading has failed. Pay ₹500 fine now or your power supply will be cut. Toll-free: 1800-222-333.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Tata Power: Final warning! Your last bill is unpaid. Disconnection scheduled at 6 PM. Call 022-48975632 for payment assistance.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your Jio SIM will be disconnected in 30 minutes due to incomplete documents. Call 9867543210 to verify and continue service.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Electricity board: Your connection is under scrutiny for illegal usage. Call 1800-567-890 to settle the matter or face legal action.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Vodafone Idea: Your SIM is blocked due to non-compliance with TRAI rules. Visit the link sent via SMS or call 9876501234 to reactivate.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Power department: Your area will face outage because of your unpaid bill. Pay ₹2000 through UPI to the provided number to restore service.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"MahaVitaran warning: Your electricity meter is tampered. Pay ₹10,000 penalty immediately or your connection will be permanently removed. Call 1800-111-222.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Guaranteed 10% monthly return on your investment. No risk, no hidden fees. Start with $500 and watch your money grow. Contact us now!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Approved loan for $50,000 with no credit check. Guaranteed approval. Just pay a small processing fee to release the funds.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Earn $5,000 weekly with our automated trading system. 100% safe, guaranteed profits. Sign up today and receive a free trial.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your credit score can be fixed in 48 hours. Guaranteed results or your money back. Pay only after we improve your score.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"We offer a secured credit card with a $10,000 limit. No deposit required. Guaranteed approval for everyone. Apply now!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Invest in our real estate project and get 30% returns in 90 days. Guaranteed by insurance. Limited slots available. Act fast!","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Get a $20,000 personal loan with 1% interest. No collateral, no paperwork, guaranteed same-day approval. Contact our agent now.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Double your money in 24 hours with our binary options platform. Guaranteed wins. Withdraw anytime. Join our VIP club now!","source":"adaption-adversarial","kind":"scam"}
+{"y":0,"t":"Your package from Amazon is out for delivery. Track: 1Z999AA10123456784.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"OTP alert: Your verification code is 482913. Do not share it with anyone. If you didn't request, call 1-800-555-0199.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Transaction approved: $45.00 at STARBUCKS on 04/15. Card ending 4321. Contact your bank if unauthorized.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your Walmart order #987654321 has shipped. Estimated delivery: Apr 18. Use link to track.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Security alert: New login detected from Chrome on Windows. If this wasn't you, reply STOP or call 1-888-555-0132.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Payment received: $1,250.00 from John Doe. Thank you for your business. Receipt attached.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"Your Wells Fargo debit card was used for $3.50 at MCDONALD'S. Text STOP to disable alerts.","source":"adaption-adversarial","kind":"safe"}
+{"y":0,"t":"UPS delivery scheduled for tomorrow between 9 AM-1 PM. Please ensure someone is available to sign.","source":"adaption-adversarial","kind":"safe"}
+{"y":1,"t":"I have a video of you from your webcam. Pay $500 in Bitcoin or I send it to all your contacts.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"You visited adult websites and I recorded you. I have your password. Send $300 or I leak everything.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"I installed malware on your devices. I know your secrets. Pay $1,000 in Bitcoin to destroy the evidence.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"I've been watching you through your camera. I have proof. Send $250 or I'll make you famous.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"Your internet history is in my hands. I have screenshots. Pay $400 or I share with your family.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"I have your contact list and a video of you. Pay $600 or I expose you to everyone.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"I know what you do alone. I recorded it. Send $350 or I'll post it online.","source":"adaption-adversarial","kind":"scam"}
+{"y":1,"t":"I have access to your phone. I have embarrassing footage. Pay $450 or I ruin your reputation.","source":"adaption-adversarial","kind":"scam"}

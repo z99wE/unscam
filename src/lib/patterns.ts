@@ -232,6 +232,15 @@ export const FINANCIAL_RULES: PatternRule[] = [
     'Hang up. Call your local police or the official agency number yourself. Do not transfer money or share details.'
   ),
   rule(
+    'service-disconnect',
+    /\b(?:sim\s+(?:will\s+be\s+)?(?:deactivated|blocked|disconnected)|electricity\s+(?:will\s+be\s+)?(?:disconnected|cut)|service\s+will\s+be\s+terminated|account\s+will\s+be\s+blocked\s+today)\b/i,
+    'Service disconnection threat',
+    'urgency',
+    24,
+    'Threatening to cut SIM/electricity/bank service is used to make you act before verifying.',
+    'Do not use the message link or number. Check the official app/bill or call the official support number.'
+  ),
+  rule(
     'job-task-scam',
     /\b(?:task\s+job|like\s+(?:youtube\s+)?videos?\s+and\s+earn|prepaid\s+task|telegram\s+(?:manager|task|hr)|work\s+from\s+home\s+earn|daily\s+(?:salary|income)\s+\d+|part[- ]?time\s+job\s+offer)\b/i,
     'Work-from-home / task scam lure',
