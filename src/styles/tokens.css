@@ -283,12 +283,11 @@ body {
   height: 340px;
   border-radius: 50%;
   transform-style: preserve-3d;
-  transition: transform 0.14s ease-out;
+  transition: transform 0.08s linear;
   background: transparent;
   overflow: hidden;
   -webkit-mask-image: radial-gradient(circle, black 46%, transparent 58%);
   mask-image: radial-gradient(circle, black 46%, transparent 58%);
-  animation: orbit-3d 12s ease-in-out infinite;
 }
 
 .hero-3d-stage:hover .hero-3d-card {

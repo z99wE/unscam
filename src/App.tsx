@@ -51,8 +51,8 @@ export function App() {
 
   function handleHeroMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 44;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -44;
     setTilt({ x, y });
   }
 
