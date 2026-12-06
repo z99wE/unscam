@@ -32,8 +32,9 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             Check a message, link, or screenshot in milliseconds.
           </h2>
           <p className="hero-subtitle hero-v2-subtitle hero-reveal" style={{ animationDelay: '220ms' }}>
-            unScam reads the text like a fraud analyst, flags the manipulation pattern, and tells
-            you what to do next. Frozen on Cloudflare for $0 per check. Nothing is stored.
+            Paste a suspicious message, email, fake offer, website link, or screenshot. unScam spots
+            phishing and pressure tricks, explains why it looks risky, and gives you clear next
+            steps before you click, pay, or reply.
           </p>
           <div className="hero-actions hero-reveal" style={{ animationDelay: '280ms' }}>
             <a href="#scanner" className="btn-primary">
@@ -48,7 +49,7 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             <span className="hero-proof-dot" aria-hidden="true" />
             <span>{guardCount + patternCount} fraud rules</span>
             <span className="hero-proof-dot" aria-hidden="true" />
-            <span>Multilingual + India scams</span>
+            <span>Messages, links &amp; screenshots</span>
           </div>
         </div>
 
@@ -61,7 +62,7 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             <div className="scan-dial-core">
               <div className="scan-dial-core-label">RISK SCAN</div>
               <div className="scan-dial-core-value">LIVE</div>
-              <div className="scan-dial-core-sub">frozen edge model</div>
+              <div className="scan-dial-core-sub">checks as you paste</div>
             </div>
             <div className="scan-sweep" />
             {TRAILS.map((t) => (
@@ -82,7 +83,7 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             </div>
           </div>
           <p className="scan-caption">
-            Signals caught before the click.
+            Spots the trick before the click.
           </p>
         </div>
       </div>

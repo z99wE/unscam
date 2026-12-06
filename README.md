@@ -1,51 +1,60 @@
 # unScam
 
-unScam is an AI-powered scam-detection web app that helps people check suspicious messages, links, and screenshots before they act. It returns a clear verdict, a 0–100 risk score, the evidence behind the decision, a plain-English explanation of the scam pattern, and safe next steps.
+unScam helps people spot digital scams before they take the bait. Paste a suspicious message, email, fake offer, website link, or screenshot and get a clear answer: how risky it looks, why, and what to do next.
 
 **Live app:** https://unscam.pages.dev  
 **Source code:** https://github.com/z99wE/unscam
 
-## Solution
+## The problem it solves
 
-Scam messages work by creating urgency and pushing people into one dangerous action: click a link, share an OTP/PIN, approve a UPI collect request, install a remote-access app, or send money. unScam is built to interrupt that moment.
+Scams don’t look like scams anymore. A phishing text looks like your bank. A fake website looks one letter off. A job offer looks real until it asks for a fee. A “support” call creates panic and pushes you to act fast.
 
-A user can paste an SMS, WhatsApp message, email, DM, job offer, or link (or drop in a screenshot/image). unScam analyzes it locally/on the edge and answers four questions:
+unScam is built for that moment. It checks suspicious content, explains the danger in plain language, and gives people a safer next move before they click, pay, share an OTP, or install something they shouldn’t.
 
-1. Is this likely safe, suspicious, or a scam?
-2. Why?
-3. What is the attacker trying to make me do?
-4. What should I do right now?
+## What it covers
 
-The product is designed for real-world use: fast, private, mobile-friendly, installable, and free to run at scale.
+- **Phishing messages** — bank/UPI/KYC/account-alert texts, WhatsApp messages, DMs.
+- **Fraudulent websites & links** — lookalike domains, fake login/payment pages, suspicious short links.
+- **Fake offers** — job/task scams, refunds, prizes, investment traps, “too good to be true” deals.
+- **Suspicious emails** — impersonation, urgency, credential theft, malicious instructions.
+- **Social-engineering attempts** — digital arrest threats, OTP/PIN pressure, remote-access requests, fear/urgency tactics.
 
-## Key Features
+## Key features
 
-- **Instant scam verdict:** Safe / Suspicious / Scam with a 0–100 risk score.
-- **Evidence-based explanation:** Highlights the signals behind the result (urgency, credential theft, fake payment flows, impersonation, suspicious links, etc.).
-- **Kill-chain view:** Shows how the scam works: hook → borrowed trust → pressure → extraction, plus the action that breaks it.
-- **Pre-Scam Shield:** A before-the-scam decision checklist for live situations (OTP requests, UPI collect, digital arrest, remote-access install, job/task scams, disconnection threats).
-- **Image/screenshot provenance check:** Reads local image metadata in the browser to flag editor/generator/C2PA traces; pixels are not uploaded.
-- **Multilingual + India-focused coverage:** Detects common global scams and India-specific patterns (UPI/KYC/bank impersonation, Aadhaar/PAN/FASTag/electricity/courier/digital-arrest).
-- **Privacy by default:** No account, no database, no stored message history on the server. Share links use URL fragments, so the original message is not sent to the server.
-- **Works offline after first load:** Installable PWA with service-worker caching.
-- **BYOK second opinion (optional):** Users can bring their own OpenAI-compatible/OpenRouter/local model key. The key stays in browser memory, is sent directly to the chosen provider, and never goes to unScam.
-- **Frozen edge inference:** The shipped model runs in Cloudflare Pages/Functions and the browser with $0 per check and no external runtime model dependency.
+- **Clear verdict:** Safe / Suspicious / Scam with a 0–100 risk score.
+- **Why it looks risky:** Shows the exact signals behind the result (impersonation, urgency, fake payment flow, credential theft, suspicious link, etc.).
+- **How the scam works:** A simple breakdown of the trick — hook, borrowed trust, pressure, and the action the scammer wants.
+- **Actionable guidance:** Every result ends with plain next steps: pause, verify, block, report, or proceed carefully.
+- **Pre-Scam Shield:** A quick decision checklist for live situations (OTP requests, UPI collect, digital arrest, remote-access install, job/task scams, disconnection threats).
+- **Screenshot/image check:** Reads image details in the browser to flag editing/generator traces; the image itself is not uploaded.
+- **Multilingual + India-aware:** Handles common global scams and India-specific patterns (UPI, KYC, Aadhaar/PAN, FASTag, courier, electricity, bank impersonation, digital arrest).
+- **Private by default:** No account, no saved message history, no message database. Shared result links do not include the original message.
+- **Works after first load:** Installable PWA with offline support.
+- **Optional second opinion:** A user can use their own AI access for an extra check. The key stays in the browser tab and is never sent to unScam.
+- **Free to run:** The built-in checker runs on Cloudflare’s free tier with no per-user cost.
 
-## Real-World Applications
+## Real-world applications
 
-- **Everyday users:** Quickly check suspicious bank/UPI/courier/job/refund messages before clicking or paying.
-- **Families and seniors:** Use the Pre-Scam Shield during a live call or message to decide “stop, verify, or proceed.”
-- **India digital payments:** Detect UPI collect/PIN traps, fake KYC, impersonated bank/support messages, and digital-arrest pressure tactics.
-- **Workplaces and support teams:** Triage suspicious emails/messages and give staff a consistent safe-action checklist.
-- **Community sharing:** Share a privacy-safe verdict link without exposing the original message content.
+- **Everyday users:** Check a bank text, delivery message, job offer, or “refund” before acting.
+- **Families and seniors:** Use the Pre-Scam Shield during a live call or panic message to slow down and verify.
+- **Digital payments:** Catch UPI collect/PIN traps, fake KYC links, and impersonated support messages.
+- **Workplaces and teams:** Give people a quick way to triage suspicious emails/messages and follow safe next steps.
+- **Community help:** Share a safe result card without exposing the original private message.
 
-## Full Pipeline
+## How unScam makes decisions
+
+1. **Reads the content:** The message, link, or screenshot details are inspected for scam signals.
+2. **Finds the trick:** It looks for phishing patterns, fake domains, impersonation, urgency, payment traps, and social-engineering tactics.
+3. **Explains the risk:** It shows why the content looks risky in plain language.
+4. **Guides the user:** It gives clear, practical next steps so the user can make a safer decision.
+
+## Full pipeline
 
 ![unScam pipeline flow](public/flow.gif)
 
 ```mermaid
 flowchart TD
-    A["1. Kaggle + public datasets<br/>515k Kaggle scam rows<br/>UCI SMS + HF phishing<br/>177k unique source library"] --> B["2. Best-candidate selection<br/>Hard cases: UPI/KYC, digital arrest,<br/>Hinglish, lookalike domains, threats"]
+    A["1. Kaggle + public datasets<br/>515k scam rows<br/>UCI SMS + HF phishing<br/>177k unique source library"] --> B["2. Best-candidate selection<br/>Hard cases: UPI/KYC, digital arrest,<br/>Hinglish, lookalike domains, threats"]
     B --> C["3. OpenRouter decision layer (offline)<br/>Cheap decision model labels best candidates<br/>1,425 structured decisions"]
     B --> D["4. Adaption teacher (offline)<br/>Invent 205 + Improve 72 + Decisions 207<br/>Adversarial 137 (5s-gap batches)"]
     C --> E["5. Merge + clean training corpus"]
@@ -58,35 +67,16 @@ flowchart TD
     F -. "distill/export decisions" .-> E
 ```
 
-## How It Works
+## Technical implementation
 
-### Runtime (what users interact with)
-
-1. **Deterministic forensics (edge/browser):** URL/domain checks, impersonation heuristics, obfuscation detection, credential/payment lure patterns, and scam playbook mapping.
-2. **Frozen distilled model (edge/browser):** a signed-hashed n-gram logistic-regression classifier (4,096 buckets, int8 weights) adds a bounded risk signal.
-3. **Safety merge:** the model can raise caution, but it cannot override hard evidence or downgrade a dangerous verdict.
-4. **Actionable output:** verdict, score, evidence, kill chain, and next steps.
-
-### Offline training/distillation (how the model improves)
-
-1. **Data sources:** Kaggle/public scam datasets + curated examples.
-2. **OpenRouter decision layer:** cheap offline model labels hard candidates with structured decisions.
-3. **Adaption teacher:** used offline for Invent, Improve, hard-case decisions, and adversarial generation.
-4. **AutoScientist-ready dataset:** prepared for Adaption AutoScientist training/evaluation.
-5. **Freeze and deploy:** train locally (`npm run train`), commit the frozen model, deploy to Cloudflare.
-
-This keeps runtime cost at zero while still using stronger models offline to improve the frozen detector.
-
-## Technical Implementation
-
-- **Frontend:** React + Vite + TypeScript (strict mode), custom CSS, no icon dependency.
+- **Frontend:** React + Vite + TypeScript (strict), custom CSS, no icon dependency.
 - **Backend:** Cloudflare Pages Functions (`/api/analyze`, `/api/health`).
-- **Model:** signed hashed unigram/bigram logistic regression, quantized to int8, shipped as JSON.
+- **Built-in checker:** signed hashed n-gram risk model (4,096 buckets, int8 weights) shipped as JSON.
 - **Training:** deterministic local script (`scripts/train-model.mjs`) with reproducible corpus/artifacts.
-- **Safety/privacy:** no message database, same-origin API checks, size/rate limits, strict CSP/security headers, redaction before any optional BYOK model call.
+- **Safety/privacy:** no message database, same-origin API checks, size/rate limits, strict CSP/security headers, redaction before any optional user-provided AI check.
 - **Testing:** Vitest + Testing Library + axe accessibility checks.
 
-## Project Links and Supporting Materials
+## Project links and supporting materials
 
 - **Live app:** https://unscam.pages.dev
 - **GitHub repository:** https://github.com/z99wE/unscam
@@ -99,7 +89,7 @@ This keeps runtime cost at zero while still using stronger models offline to imp
 - **Architecture notes:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - **Project context:** [`CONTEXT.md`](CONTEXT.md)
 
-## Local Development
+## Local development
 
 ```bash
 npm install
@@ -127,12 +117,12 @@ npm run build
 npx wrangler pages deploy dist --project-name=unscam --branch=main
 ```
 
-## Security and Privacy Notes
+## Security and privacy
 
 - No user accounts and no server-side message database.
-- Shared verdict links store only the verdict payload in the URL fragment (not the original message).
-- The optional BYOK model call is browser-direct; keys are memory-only and never sent to unScam.
-- The default runtime does not depend on Adaption/OpenRouter/Kaggle.
+- Shared result links store only the result payload in the URL fragment (not the original message).
+- The optional second-opinion check goes directly from the browser to the user-chosen service; keys stay in memory and are never sent to unScam.
+- The default experience does not depend on external AI services.
 
 ## License
 

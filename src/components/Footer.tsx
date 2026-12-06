@@ -1,24 +1,17 @@
 export function Footer() {
   return (
-    <footer className="footer">
+    <footer className="site-footer">
       <div className="footer-inner">
-        <div className="footer-brand">
-          <span className="brand-badge" aria-hidden="true">
-            uS
-          </span>
-          <span className="brand-word">unScam</span>
-        </div>
-        <p className="footer-line">
-          An AI scam shield for phishing texts, fake offers, fraudulent sites, social engineering
-          and suspicious images. Text is scored at the edge; images are read in your browser.
-          Runs on Cloudflare Pages.
+        <p className="footer-brand">unScam</p>
+        <p className="footer-tagline">Understand the scam. Make the safer move.</p>
+        <p className="footer-meta">
+          Checks suspicious messages, links, fake offers, emails, and screenshots. Gives you a clear
+          reason and safe next steps. Nothing you paste is saved.
         </p>
-        <p className="footer-fineprint">
-          If you have already sent money, call your bank immediately, then report it at{' '}
-          <a href="https://reportfraud.ftc.gov" rel="noreferrer noopener" target="_blank">
-            reportfraud.ftc.gov
+        <p className="footer-links">
+          <a href="https://github.com/z99wE/unscam" target="_blank" rel="noreferrer">
+            GitHub
           </a>
-          . In the US, forward scam texts to 7726.
         </p>
       </div>
     </footer>

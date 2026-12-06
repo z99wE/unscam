@@ -4,13 +4,9 @@ interface HeaderProps {
   engineVersion: string;
 }
 
-export function Header({ aiConfigured, offline, engineVersion }: HeaderProps) {
-  const statusTone = offline ? 'warn' : aiConfigured ? 'ok' : 'edge';
-  const statusText = offline
-    ? 'Local engine'
-    : aiConfigured
-      ? 'Edge + AI online'
-      : 'Edge engine online';
+export function Header({ aiConfigured: _aiConfigured, offline }: HeaderProps) {
+  const statusTone = offline ? 'warn' : 'ok';
+  const statusText = offline ? 'Works offline' : 'Ready to check';
 
   return (
     <header className="top-nav">
@@ -23,12 +19,12 @@ export function Header({ aiConfigured, offline, engineVersion }: HeaderProps) {
         </a>
 
         <nav className="nav-links" aria-label="Primary">
-          <a href="#scanner">Scan</a>
+          <a href="#scanner">Check a message</a>
           <a href="#how-it-works">How it works</a>
           <a href="#safety">Safety</a>
         </nav>
 
-        <p className={`nav-status nav-status-${statusTone}`} title={`Engine v${engineVersion}`}>
+        <p className={`nav-status nav-status-${statusTone}`}>
           <span className="status-dot" aria-hidden="true" />
           {statusText}
         </p>

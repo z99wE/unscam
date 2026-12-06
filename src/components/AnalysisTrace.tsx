@@ -8,7 +8,7 @@ interface AnalysisTraceProps {
  * The receipt for a check.
  *
  * unScam runs a cheap, deterministic pass first and only escalates to a paid
- * language model when the first pass finds something worth explaining. Showing
+ * second check when the first pass finds something worth explaining. Showing
  * that trace keeps the "skipped" decision auditable instead of hidden behind a
  * spinner — and it tells the user exactly how much work their answer cost.
  */

@@ -14,9 +14,9 @@ interface ModelDockProps {
 }
 
 const KINDS: Array<{ id: LlmProviderKind; label: string }> = [
-  { id: 'openai-compatible', label: 'OpenAI-compatible' },
-  { id: 'openrouter', label: 'OpenRouter' },
-  { id: 'local', label: 'Local LLM' },
+  { id: 'openai-compatible', label: 'Custom AI service' },
+  { id: 'openrouter', label: 'AI gateway' },
+  { id: 'local', label: 'On this device' },
 ];
 
 export function ModelDock({
@@ -41,8 +41,8 @@ export function ModelDock({
     <section className="physical-card model-dock" aria-labelledby="model-dock-heading">
       <div className="model-dock-head">
         <div>
-          <p className="model-dock-eyebrow">BYOK model dock</p>
-          <h2 id="model-dock-heading" className="card-heading">Second opinion, your model</h2>
+          <p className="model-dock-eyebrow">Optional second opinion</p>
+          <h2 id="model-dock-heading" className="card-heading">Want another check?</h2>
         </div>
         <label className="dock-switch">
           <input
@@ -55,13 +55,13 @@ export function ModelDock({
       </div>
 
       <p className="card-sub">
-        Optional. Run a second opinion with your own OpenAI-compatible key, OpenRouter, or a local
-        model. The key lives in memory only for this tab and is never stored or sent to unScam.
+        Optional. Use your own AI access for a second opinion. Your key stays in this tab only,
+        is never saved, and is never sent to unScam.
       </p>
 
       <div className="dock-grid">
         <label className="field-group">
-          <span className="field-label">Provider</span>
+          <span className="field-label">Service</span>
           <select
             className="dock-input"
             value={config.kind}
@@ -74,12 +74,12 @@ export function ModelDock({
         </label>
 
         <label className="field-group">
-          <span className="field-label">Model</span>
+          <span className="field-label">AI name (optional)</span>
           <input
             className="dock-input"
             value={config.model}
             onChange={(e) => onChange({ ...config, model: e.target.value })}
-            placeholder={PROVIDER_PRESETS[config.kind].model}
+            placeholder="Default"
             autoComplete="off"
             spellCheck={false}
           />
@@ -87,7 +87,7 @@ export function ModelDock({
       </div>
 
       <label className="field-group">
-        <span className="field-label">Endpoint (OpenAI-compatible /v1)</span>
+        <span className="field-label">Service address</span>
         <input
           className="dock-input"
           value={config.baseUrl}
@@ -100,14 +100,14 @@ export function ModelDock({
       </label>
 
       <label className="field-group">
-        <span className="field-label">API key (memory only)</span>
+        <span className="field-label">Private key (this tab only)</span>
         <div className="dock-key-row">
           <input
             className="dock-input"
             type={showKey ? 'text' : 'password'}
             value={config.apiKey}
             onChange={(e) => onChange({ ...config, apiKey: e.target.value })}
-            placeholder={config.kind === 'local' ? 'Not needed for local models' : 'Paste key for this session only'}
+            placeholder={config.kind === 'local' ? 'Not needed on this device' : 'Paste your private key for this tab only'}
             autoComplete="off"
             spellCheck={false}
           />
@@ -132,9 +132,8 @@ export function ModelDock({
       </div>
 
       <p className="dock-note">
-        Direct browser call to the endpoint you chose. Sensitive values are redacted before sending.
-        The frozen edge verdict can never be downgraded by a model. For local Ollama, allow this
-        origin with <code>OLLAMA_ORIGINS</code> (CORS).
+        The check goes directly from your browser to the service you chose. Sensitive details are hidden before sending.
+        A risky result can never be downgraded by a second opinion. Your key is used only in this tab and never saved.
       </p>
       {status && <p className="dock-status" role="status">{status}</p>}
     </section>

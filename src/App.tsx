@@ -10,6 +10,7 @@ import { VerdictPanel } from './components/VerdictPanel';
 import { SessionHistory, type HistoryEntry } from './components/SessionHistory';
 import { SharedVerdictCard } from './components/SharedVerdictCard';
 import { HowItWorks } from './components/HowItWorks';
+import { Safety } from './components/Safety';
 import { PreScamShield } from './components/PreScamShield';
 import { Footer } from './components/Footer';
 import { useHealth } from './hooks/useHealth';
@@ -46,7 +47,7 @@ export function App() {
   const [content, setContent] = useState('');
   const [channel, setChannel] = useState<ContentChannel>('auto');
   const [mode, setMode] = useState<ScanMode>('text');
-  // Intelligence is frozen on-edge (no external model dependency).
+  // Analysis runs with built-in rules and the built-in risk checker.
   const [imageReport, setImageReport] = useState<ImageReport | null>(null);
   const imagePreviewRef = useRef<string | null>(null);
 
@@ -153,7 +154,7 @@ export function App() {
     const text = content.trim() || lastScanned.content;
     if (!text) return;
     setLlmBusy(true);
-    setLlmStatus('Contacting your model directly…');
+    setLlmStatus('Getting a second opinion…');
     try {
       const out = await runSecondOpinion(llmConfig, baseline, text);
       if (out.opinion) {
@@ -285,6 +286,7 @@ export function App() {
 
         <PreScamShield />
         <HowItWorks />
+        <Safety />
       </main>
 
       <Footer />

@@ -170,7 +170,7 @@ export function Scanner({
 
         <div className="scanner-footer">
           <p className="scanner-trust">
-            Frozen on-edge model. No account. No message stored.
+            Private check. No account. No message stored.
           </p>
 
           <div className="scanner-actions">

@@ -17,7 +17,7 @@ export function ProvenancePanel({ report, onReset }: ProvenancePanelProps) {
         <h2 className="card-heading">Provenance appears here</h2>
         <p className="card-sub">Drop an image and unScam reads what the file itself claims:</p>
         <ul className="empty-list">
-          <li>Camera make and model from EXIF, when the file still has it.</li>
+          <li>Camera details from the photo, when the file still has them.</li>
           <li>Editor software and AI-generator signatures written into metadata.</li>
           <li>C2PA content credentials and IPTC synthetic-media claims.</li>
         </ul>

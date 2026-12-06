@@ -143,9 +143,9 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
         {typeof result.modelScore === 'number' && (
           <span
             className="meta-chip meta-chip-model"
-            aria-label={`Distilled on-device model scored this ${result.modelScore} out of 100`}
+            aria-label={`Risk signal scored this ${result.modelScore} out of 100`}
           >
-            Distilled {result.modelScore}/100
+            Risk signal {result.modelScore}/100
           </span>
         )}
         <span className="meta-chip">{result.latencyMs} ms</span>
