@@ -377,7 +377,6 @@ export function App() {
         {activePage === 'vault' && (
           <section className="band-canvas" aria-labelledby="vault-title">
             <div className="container">
-              <span className="overline">THREAT VAULT</span>
               <h1 id="vault-title" className="display-xl">
                 Real-World Scam Patterns
               </h1>
@@ -406,7 +405,6 @@ export function App() {
         {activePage === 'story' && (
           <section className="band-canvas" aria-labelledby="story-title">
             <div className="container">
-              <span className="overline">OUR STORY</span>
               <h1 id="story-title" className="display-xl">
                 How We Built unScam
               </h1>
@@ -421,7 +419,6 @@ export function App() {
         {activePage === 'playbook' && (
           <section className="band-canvas" aria-labelledby="playbook-title">
             <div className="container">
-              <span className="overline">PLAYBOOK</span>
               <h1 id="playbook-title" className="display-xl">
                 Shield Playbook
               </h1>
@@ -443,7 +440,6 @@ export function App() {
         {activePage === 'lab' && (
           <section className="band-canvas" aria-labelledby="lab-title">
             <div className="container">
-              <span className="overline">EDGE LAB</span>
               <h1 id="lab-title" className="display-xl">
                 Two-Layer Defense
               </h1>
