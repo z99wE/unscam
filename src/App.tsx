@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SpectralTiles } from './components/SpectralTiles';
+import { StoryStoryboard } from './components/StoryStoryboard';
 import { TerminalNoise } from './components/TerminalNoise';
 import { SAMPLE_CASES } from './data/samples';
 import { runEdgeForensics } from './lib/forensics';
@@ -415,26 +416,7 @@ export function App() {
               <p className="card-sub" style={{ marginBottom: 28 }}>
                 A fast, privacy-first journey from idea to global edge protection.
               </p>
-              <div className="grid-cards">
-                <article className="card-surface">
-                  <h2 className="card-heading" style={{ fontSize: 20 }}>01. The Problem</h2>
-                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
-                    Scammers use urgency, fake bank domains, and hidden characters to trick people in seconds.
-                  </p>
-                </article>
-                <article className="card-dark">
-                  <h2 className="card-heading" style={{ fontSize: 20 }}>02. Instant Edge Checks</h2>
-                  <p style={{ fontSize: 14 }}>
-                    We built a zero-cost forensic engine that spots fake domains and traps in under 5 ms.
-                  </p>
-                </article>
-                <article className="card-surface">
-                  <h2 className="card-heading" style={{ fontSize: 20 }}>03. Clear Guidance</h2>
-                  <p style={{ fontSize: 14, color: 'var(--gq-ink-muted)' }}>
-                    Sensitive numbers are redacted first, then plain-English guidance explains the risk and gives a safe reply.
-                  </p>
-                </article>
-              </div>
+              <StoryStoryboard />
             </div>
           </section>
         )}
