@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T09:52:25Z",
+  "trainedAt": "2026-12-06T09:59:03Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,25 +10,25 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "cc2f61b2989ddee65dac4595771901ab21791dcd0a73ae46b866232e5a79d5c0"
+    "sha256": "5c32d201567cb2fa51f7522173f2d8631f3e3a030ed676e50b086bdb0b50e904"
   },
   "corpus": {
-    "examples": 23252,
-    "scam": 11626,
-    "safe": 11626,
+    "examples": 23302,
+    "scam": 11651,
+    "safe": 11651,
     "sourceLibraryRows": 177063,
-    "sha256": "1fadc5d361aabf4daa83890526cd510adb3f23b6542d46beef17e5352a89b45f"
+    "sha256": "e85dea1f322a23685cb5bcb9f1a60d67b215bfc6f82b85dcf4339daba543b741"
   },
   "holdout": {
-    "examples": 4709,
-    "accuracy": 0.9038,
-    "precision": 0.8627,
-    "recall": 0.959,
-    "f1": 0.9083,
-    "truePositive": 2243,
-    "trueNegative": 2013,
-    "falsePositive": 357,
-    "falseNegative": 96
+    "examples": 4687,
+    "accuracy": 0.907,
+    "precision": 0.8682,
+    "recall": 0.9599,
+    "f1": 0.9117,
+    "truePositive": 2252,
+    "trueNegative": 1999,
+    "falsePositive": 342,
+    "falseNegative": 94
   },
   "pipeline": {
     "source": "Kaggle/public datasets + curated + synthetic multilingual/adversarial",
@@ -43,7 +43,7 @@
       "mode": "offline-only",
       "labelledRows": 86,
       "generatedRows": 287,
-      "decisionRows": 89
+      "decisionRows": 117
     },
     "openrouter": {
       "used": true,
