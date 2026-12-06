@@ -9,33 +9,33 @@ interface PipelineStep {
 const PIPELINE_STEPS: PipelineStep[] = [
   {
     num: '1',
-    title: '1. Public Threat Corpus',
-    lines: ['515k+ scam & phishing rows', 'SMS + email + URL datasets', '177k unique source library'],
+    title: '1. Real scam examples',
+    lines: ['Collected a large set of scam and safe messages', 'SMS, email, links, and fake offers', 'Built a strong starting library'],
   },
   {
     num: '2',
-    title: '2. Hard-Case Selection',
-    lines: ['UPI / KYC & bank traps', 'Hinglish & digital-arrest lures', 'Lookalike domains & threats'],
+    title: '2. Hard cases first',
+    lines: ['Bank/KYC/payment traps', 'Urgent threats and fake support', 'Lookalike websites and tricky messages'],
   },
   {
     num: '3',
-    title: '3. Structured Decision Layer',
-    lines: ['Distills 1,425 highest-signal rows', 'Extracts exact risk indicators', 'Maps to 0–100 severity'],
+    title: '3. Clear decisions',
+    lines: ['Picked the most useful examples', 'Marked what makes each one risky', 'Turned patterns into clear signals'],
   },
   {
     num: '4',
-    title: '4. Adversarial Stress Loop',
-    lines: ['205 synthetic + 72 refined', '207 decisions + 137 adversarial', 'Offline hardened batches'],
+    title: '4. Tough practice',
+    lines: ['Added tricky new scam examples', 'Improved confusing safe-vs-scam cases', 'Stress-tested the checker'],
   },
   {
     num: '5',
-    title: '5. Model Distillation',
-    lines: ['Trains & evaluates edge weights', 'Selects highest-precision model', 'Zero bloat, <50 KB footprint'],
+    title: '5. Made it fast and light',
+    lines: ['Kept what worked best', 'Made it small enough to run instantly', 'Ready for everyday use'],
   },
   {
     num: '6',
-    title: '6. Frozen Edge Runtime',
-    lines: ['Runs in <5 ms at the edge', '$0 per user, zero runtime keys', '132 automated tests passing'],
+    title: '6. Ready for everyone',
+    lines: ['Checks messages in milliseconds', 'Free to use, no account needed', 'Carefully tested before launch'],
   },
 ];
 
@@ -121,7 +121,7 @@ export function StoryStoryboard() {
           color: 'var(--gq-ink-soft)',
         }}
       >
-        Runtime: Frozen Edge Model + Deterministic Forensics | $0 per user | Zero external API keys required
+        Fast checks. Clear reasons. $0 per user. No message stored.
       </div>
     </div>
   );

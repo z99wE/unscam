@@ -353,7 +353,7 @@ export function App() {
                         )}
 
                         <p style={{ fontSize: 12, color: 'var(--gq-ink-muted)', marginTop: 14, marginBottom: 0 }}>
-                          Engine: {result.engine} • {result.latencyMs} ms
+                          Checked in {result.latencyMs} ms
                         </p>
                       </div>
                     )}
@@ -368,7 +368,7 @@ export function App() {
                   Fast, private, zero-bloat protection.
                 </h2>
                 <p style={{ fontSize: 16, margin: '0 auto 24px', maxWidth: '48ch' }}>
-                  Built on Cloudflare Pages &amp; Workers so anyone can verify suspicious messages in milliseconds.
+                  Check suspicious messages in milliseconds and get clear, safe next steps.
                 </p>
                 <a
                   href="#scanner-box"
