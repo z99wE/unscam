@@ -1,46 +1,41 @@
 import { useEffect, useState } from 'react';
 
-interface StoryFrame {
-  id: string;
-  step: string;
+interface PipelineStep {
+  num: string;
   title: string;
-  body: string;
-  metric: string;
-  image: string;
+  lines: string[];
 }
 
-const FRAMES: StoryFrame[] = [
+const PIPELINE_STEPS: PipelineStep[] = [
   {
-    id: 'f1',
-    step: '01 / EDGE FORENSICS',
-    title: 'Zero-cost detection in under 5 ms.',
-    body: 'Scans Punycode homographs, @ credential masks, raw IP links, and 16+ brand lookalikes right at the Cloudflare edge.',
-    metric: '< 5 ms • $0 per scan',
-    image: '/assets/edge-blade.jpg',
+    num: '1',
+    title: '1. Public Threat Corpus',
+    lines: ['515k+ scam & phishing rows', 'SMS + email + URL datasets', '177k unique source library'],
   },
   {
-    id: 'f2',
-    step: '02 / PII REDACTION',
-    title: 'Sensitive numbers stripped automatically.',
-    body: 'Card numbers and SSNs are redacted at the edge before any behavioral reasoning runs.',
-    metric: 'Zero server-side storage',
-    image: '/assets/encrypted-cube.jpg',
+    num: '2',
+    title: '2. Hard-Case Selection',
+    lines: ['UPI / KYC & bank traps', 'Hinglish & digital-arrest lures', 'Lookalike domains & threats'],
   },
   {
-    id: 'f3',
-    step: '03 / BEHAVIORAL ANALYSIS',
-    title: 'Plain-English risk explanations.',
-    body: 'Exposes artificial urgency, gift-card demands, and crypto seed-phrase traps with exact evidence.',
-    metric: '0–100 risk scoring',
-    image: '/assets/chrome-hook.jpg',
+    num: '3',
+    title: '3. Structured Decision Layer',
+    lines: ['Distills 1,425 highest-signal rows', 'Extracts exact risk indicators', 'Maps to 0–100 severity'],
   },
   {
-    id: 'f4',
-    step: '04 / ACTIONABLE SHIELD',
-    title: 'Clear next steps and safe refusal.',
-    body: 'Every scan delivers tailored guidance and a one-click safe refusal script, backed by 132 automated tests.',
-    metric: '132/132 tests passing',
-    image: '/assets/firewall-gate.jpg',
+    num: '4',
+    title: '4. Adversarial Stress Loop',
+    lines: ['205 synthetic + 72 refined', '207 decisions + 137 adversarial', 'Offline hardened batches'],
+  },
+  {
+    num: '5',
+    title: '5. Model Distillation',
+    lines: ['Trains & evaluates edge weights', 'Selects highest-precision model', 'Zero bloat, <50 KB footprint'],
+  },
+  {
+    num: '6',
+    title: '6. Frozen Edge Runtime',
+    lines: ['Runs in <5 ms at the edge', '$0 per user, zero runtime keys', '132 automated tests passing'],
   },
 ];
 
@@ -49,46 +44,84 @@ export function StoryStoryboard() {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % FRAMES.length);
-    }, 3200);
+      setActiveIdx((prev) => (prev + 1) % PIPELINE_STEPS.length);
+    }, 2200);
     return () => clearInterval(timer);
   }, []);
 
-  const frame = FRAMES[activeIdx] ?? FRAMES[0]!;
-
   return (
     <div className="storyboard-shell" aria-live="polite">
-      <div className="storyboard-stage">
-        <div className="storyboard-copy">
-          <span className="overline">{frame.step}</span>
-          <h2 className="card-heading" key={frame.id} style={{ fontSize: 28, color: '#ffffff' }}>
-            {frame.title}
-          </h2>
-          <p style={{ fontSize: 15, color: 'var(--gq-ink-soft)', margin: '0 0 18px' }}>
-            {frame.body}
-          </p>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--gq-orange)' }}>
-            {frame.metric}
-          </div>
-        </div>
-
-        <div className="storyboard-visual">
-          <img src={frame.image} alt={frame.title} />
-        </div>
+      <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+        {PIPELINE_STEPS.map((step, idx) => {
+          const isActive = idx === activeIdx;
+          return (
+            <article
+              key={step.num}
+              style={{
+                background: isActive ? 'rgba(244, 62, 1, 0.12)' : '#000000',
+                border: isActive ? '1.5px solid var(--gq-orange)' : '1px solid var(--gq-hairline)',
+                borderRadius: 'var(--radius-md)',
+                padding: 20,
+                transition: 'border-color 0.3s ease, background-color 0.3s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <span
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: '50%',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    background: isActive ? 'var(--gq-orange)' : 'var(--gq-hairline)',
+                    color: '#ffffff',
+                  }}
+                >
+                  {step.num}
+                </span>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 500, color: '#ffffff' }}>
+                  {step.title}
+                </h2>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--gq-ink-soft)', fontSize: 14, display: 'grid', gap: 4 }}>
+                {step.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              {isActive && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 11,
+                    letterSpacing: '1px',
+                    color: 'var(--gq-orange)',
+                  }}
+                >
+                  ACTIVE STAGE
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 12 }}>
-        {FRAMES.map((f, idx) => (
-          <div
-            key={f.id}
-            style={{
-              height: 3,
-              borderRadius: 999,
-              background: idx === activeIdx ? 'var(--gq-orange)' : 'var(--gq-hairline)',
-              transition: 'background-color 0.3s ease',
-            }}
-          />
-        ))}
+      <div
+        style={{
+          marginTop: 20,
+          padding: '12px 16px',
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--gq-hairline)',
+          background: '#000000',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 12,
+          color: 'var(--gq-ink-soft)',
+        }}
+      >
+        Runtime: Frozen Edge Model + Deterministic Forensics | $0 per user | Zero external API keys required
       </div>
     </div>
   );
