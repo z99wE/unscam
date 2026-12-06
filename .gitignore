@@ -6,3 +6,4 @@ dist
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 .tmp-browser/
+.DS_Store
