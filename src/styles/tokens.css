@@ -269,15 +269,25 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  mix-blend-mode: screen;
+  cursor: grab;
+  user-select: none;
+}
+
+.hero-3d-stage:active {
+  cursor: grabbing;
 }
 
 .hero-3d-card {
   width: 340px;
   height: 340px;
+  border-radius: 50%;
   transform-style: preserve-3d;
-  transition: transform 0.18s ease-out;
+  transition: transform 0.14s ease-out;
   background: transparent;
-  overflow: visible;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle, black 58%, transparent 70%);
+  mask-image: radial-gradient(circle, black 58%, transparent 70%);
   animation: orbit-3d 12s ease-in-out infinite;
 }
 
