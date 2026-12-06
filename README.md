@@ -4,9 +4,62 @@ Paste a suspicious SMS, email, offer or link. unScam returns a verdict, a 0–10
 evidence behind it, the con's kill chain, and concrete next steps — in milliseconds, with no account
 and no database.
 
-It ships with a **distilled scam classifier that runs on the edge**, so the product has no recurring
+It ships with a **frozen scam classifier that runs on the edge**, so the product has no recurring
 inference bill. Built for **Cloudflare Pages + Pages Functions** on the free tier. React + Vite in
-front; the optional Adaption Labs teacher is used **offline only**, never at runtime.
+front.
+
+**Live:** https://unscam.pages.dev
+
+## Full story (what we built)
+
+![unScam pipeline flow](public/flow.gif)
+
+### End-to-end flow
+
+```mermaid
+flowchart TD
+    A["Kaggle / public datasets
+515k scam rows + SMS + HF phishing
+177k unique source library"] --> B["Best-candidate selection
+hard cases: UPI, KYC, digital arrest,
+Hinglish, lookalike domains, threats"]
+    B --> C["OpenRouter decision layer (offline)
+cheap model labels/decides candidates
+1,425 structured decisions"]
+    B --> D["Adaption teacher (offline)
+Invent 205 + Improve 72 + Decisions 207
++ Adversarial 137 + labeled rows"]
+    C --> E["Merge into training corpus"]
+    D --> E
+    E --> F["Freeze small model (local CPU)
+Signed-hashed n-gram logreg, 4096 dims
+~24k balanced rows"]
+    F --> G["Distilled edge model
+src/model/scam-model.json"]
+    G --> H["Cloudflare Pages + Functions
+Frozen model + deterministic rules
+$0 per user, no LLM runtime dependency"]
+    H --> I["User gets verdict + score + evidence
++ pre-scam shield + BYOK optional dock"]
+
+    J["Adaption AutoScientist (optional lab)
+train/evaluate custom model"] -. "distill/export best output" .-> E
+```
+
+### What each tool did
+
+| Layer | Tool | What it did | Runtime cost |
+|---|---|---|---|
+| Data source | Kaggle + public datasets | 515k Kaggle scam rows + UCI SMS + HF phishing emails; 177k unique source library | $0 |
+| Decision layer | OpenRouter (cheap model) | Offline labeling/decision pass on best candidates (1,425 rows) | offline only |
+| Teacher | Adaption (API) | Invent 205, Improve 72, Decisions 207, Adversarial 137, teacher-labeled rows; AutoScientist-ready dataset prepared | offline only |
+| Training | Local CPU (Node) | Deterministic training (`npm run train`), frozen int8 model | $0 |
+| Runtime | Cloudflare Pages/Functions | Serves frozen model + rules in browser/edge | $0 per user |
+| Optional user BYOK | OpenRouter/OpenAI-compatible/local | User brings own key in browser memory; never sent to unScam | user-paid |
+
+### The key rule
+
+**No customer depends on our API keys.** The live app runs on the frozen model + deterministic rules on Cloudflare. OpenRouter/Adaption/Kaggle are used only in the offline training/distillation pipeline.
 
 ## The moat
 
@@ -15,9 +68,7 @@ model is rented, the cost scales with usage, and every competitor can call the s
 
 unScam inverts it:
 
-1. **A teacher labels data offline.** Adaption (`deepseek-v4-flash`) is a one-time labelling and
-   explanation assistant. Its output is reviewed and committed as examples, not called in
-   production.
+1. **Teachers label data offline.** OpenRouter (cheap decision layer) and Adaption (invent/improve/decision teacher) are used offline to label, generate, and refine training data. Their output is reviewed and committed as examples, not called in production.
 2. **A student ships with the app.** `scripts/train-model.mjs` trains a signed-hashed n-gram
    logistic-regression classifier over **4,096 buckets**, quantises it to int8 and commits **~31 KB**
    of JSON. The same file is imported by the browser bundle and the Pages Function.
