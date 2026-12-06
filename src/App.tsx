@@ -443,15 +443,68 @@ export function App() {
                 Shield Playbook
               </h1>
               <p className="card-sub" style={{ marginBottom: 28 }}>
-                What to do if you already clicked a suspicious link or shared information.
+                Exhaustive step-by-step response if you clicked a suspicious link, shared credentials, or sent money.
               </p>
-              <div className="card-surface">
-                <ol className="steps-list" style={{ fontSize: 16 }}>
-                  <li>Disconnect or close the suspicious tab immediately—do not enter any 2FA codes.</li>
-                  <li>Change your password on the official site and enable app-based 2FA.</li>
-                  <li>If you paid by card or bank, call the number on the back of your card to freeze it.</li>
-                  <li>Report phishing texts by forwarding them to 7726 (SPAM) or reportfraud.ftc.gov.</li>
-                </ol>
+              <div className="grid-cards">
+                <article className="card-surface">
+                  <span className="overline">01 / CONTAINMENT</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Stop the Bleed</h2>
+                  <ol className="steps-list">
+                    <li>Close the suspicious tab immediately and do not enter any 2FA or OTP codes.</li>
+                    <li>If you downloaded a file, disconnect from Wi-Fi/cellular before opening anything.</li>
+                    <li>Screenshot the message, URL, and sender details for bank or police reports.</li>
+                  </ol>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">02 / ACCOUNTS</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Lock Down Logins</h2>
+                  <ol className="steps-list">
+                    <li>Change the compromised password—and any other account reusing that password.</li>
+                    <li>Sign out of all active sessions and revoke unknown connected apps.</li>
+                    <li>Switch from SMS 2FA to an authenticator app or hardware security key.</li>
+                  </ol>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">03 / FINANCIAL</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Protect Money &amp; Credit</h2>
+                  <ol className="steps-list">
+                    <li>Call the number on the back of your card immediately to freeze or replace it.</li>
+                    <li>Report unauthorized wire, Zelle, or crypto transfers to your bank’s fraud desk.</li>
+                    <li>Place a free credit freeze with Equifax, Experian, and TransUnion.</li>
+                  </ol>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">04 / DEVICE</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Sweep Your Device</h2>
+                  <ol className="steps-list">
+                    <li>Remove unfamiliar browser extensions and recently installed profiles.</li>
+                    <li>Uninstall any remote-desktop tools (e.g., AnyDesk, TeamViewer) a caller asked you to add.</li>
+                    <li>Run a full OS security scan and install pending system updates.</li>
+                  </ol>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">05 / IDENTITY</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Guard Your Identity</h2>
+                  <ol className="steps-list">
+                    <li>If you shared an SSN or ID photo, file a report at IdentityTheft.gov.</li>
+                    <li>Set up a one-year fraud alert and request an IRS Identity Protection PIN.</li>
+                    <li>Monitor bank statements and credit reports for unfamiliar accounts.</li>
+                  </ol>
+                </article>
+
+                <article className="card-surface">
+                  <span className="overline">06 / REPORT</span>
+                  <h2 className="card-heading" style={{ fontSize: 20 }}>Report &amp; Block</h2>
+                  <ol className="steps-list">
+                    <li>Forward phishing texts to 7726 (SPAM) and mark phishing emails in your inbox.</li>
+                    <li>File a report with reportfraud.ftc.gov and ic3.gov for financial losses.</li>
+                    <li>Block the sender’s number, email, and social handle across all platforms.</li>
+                  </ol>
+                </article>
               </div>
             </div>
           </section>
