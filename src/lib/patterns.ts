@@ -152,6 +152,24 @@ export const CREDENTIAL_RULES: PatternRule[] = [
     'Recovery answers are used to reset passwords, so harvesting them is equivalent to harvesting a password.',
     'Treat recovery answers like passwords. Never provide them in response to a message.'
   ),
+  rule(
+    'upi-collect',
+    /\b(?:upi\s+(?:collect|request|pin)|approve\s+(?:the\s+)?(?:collect|payment)\s+request|enter\s+upi\s+pin\s+to\s+(?:receive|claim|get)|scan\s+qr\s+to\s+receive)\b/i,
+    'UPI collect / PIN trap',
+    'credential',
+    34,
+    'You never enter a UPI PIN to receive money. Approving a collect request or entering a PIN sends money out.',
+    'Decline collect requests from strangers. Open your UPI app yourself; do not approve requests to “receive” funds.'
+  ),
+  rule(
+    'apk-install',
+    /\b(?:download\s+(?:this\s+)?apk|install\s+(?:this\s+)?app\s+from\s+link|\.apk\b|teamviewer|anydesk|quicksupport|screen\s+share\s+app)\b/i,
+    'Remote-access / malicious app install',
+    'credential',
+    30,
+    'Installing unknown APKs or remote-access apps lets attackers control your device or steal OTPs and banking data.',
+    'Do not install apps from links. Use official app stores only and never share your screen with unknown callers.'
+  ),
 ];
 
 /* ------------------------------------------------------------------------- */
@@ -203,6 +221,33 @@ export const FINANCIAL_RULES: PatternRule[] = [
     22,
     'You cannot win a lottery you never entered. Fake prizes exist to collect a "release fee" or your details.',
     'Ignore it. A real prize never requires an upfront payment or your account password.'
+  ),
+  rule(
+    'digital-arrest',
+    /\b(?:digital\s+arrest|cbi\b|cyber\s+crime\s+(?:branch|cell)|narcotics\s+control|money\s+laundering\s+case|fir\s+registered|stay\s+on\s+(?:the\s+)?(?:call|video|line)|video\s+call\s+verification\s+with\s+(?:police|officer))\b/i,
+    'Digital arrest / law-enforcement impersonation',
+    'urgency',
+    34,
+    'Real police or agencies do not conduct “digital arrests”, demand money transfers, or keep you on a call to avoid arrest.',
+    'Hang up. Call your local police or the official agency number yourself. Do not transfer money or share details.'
+  ),
+  rule(
+    'job-task-scam',
+    /\b(?:task\s+job|like\s+(?:youtube\s+)?videos?\s+and\s+earn|prepaid\s+task|telegram\s+(?:manager|task|hr)|work\s+from\s+home\s+earn|daily\s+(?:salary|income)\s+\d+|part[- ]?time\s+job\s+offer)\b/i,
+    'Work-from-home / task scam lure',
+    'financial',
+    26,
+    'Fake job/task offers pay small amounts first, then pressure you to deposit money to “unlock” earnings.',
+    'Do not pay to get paid. Verify the company independently and never move money to strangers for a job.'
+  ),
+  rule(
+    'investment-crypto',
+    /\b(?:guaranteed\s+(?:profit|income|return)|double\s+your\s+money|crypto\s+mining\s+profit|forex\s+signals?|vip\s+investment\s+group|join\s+(?:our\s+)?(?:telegram|whatsapp)\s+(?:group|channel)\s+for\s+(?:profit|returns|signals))\b/i,
+    'Investment / crypto scam lure',
+    'financial',
+    28,
+    'Guaranteed profits, secret signal groups, and “double your money” claims are common investment-fraud hooks.',
+    'Do not invest through unsolicited messages. Use regulated platforms you verified yourself.'
   ),
   rule(
     'advance-fee',

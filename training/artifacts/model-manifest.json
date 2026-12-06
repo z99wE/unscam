@@ -1,7 +1,7 @@
 {
   "name": "unscam-edge-model",
   "version": "1.0.0",
-  "trainedAt": "2026-12-06T08:37:23Z",
+  "trainedAt": "2026-12-06T08:48:49Z",
   "runtime": "cloudflare-pages-functions+browser",
   "externalInferenceDependency": null,
   "costPerInferenceUsd": 0,
@@ -10,37 +10,40 @@
     "dimensions": 4096,
     "scale": 64,
     "schema": "unscam.distilled-linear.v1",
-    "sha256": "ac1852ac11f669672fa75e8504b11e70baa80d1c6bba4408f8697ba6f49bb9e5"
+    "sha256": "5622d9d182ab74d23bc320affdcd2061a7be184800b974c78031de9220213083"
   },
   "corpus": {
-    "examples": 30231,
-    "scam": 15125,
-    "safe": 15106,
-    "sourceLibraryRows": 75884,
-    "sha256": "a71cd52560ff0b5f9e1b0ec9a63f63517e5f0e1475edd58aef155eafb52264bf"
+    "examples": 21420,
+    "scam": 10710,
+    "safe": 10710,
+    "sourceLibraryRows": 117310,
+    "sha256": "701e959d1cda78b5b83d333acb66ae201463f57ef7e1ec31f3a131b217fd93ec"
   },
   "holdout": {
-    "examples": 6227,
-    "accuracy": 0.9366,
-    "precision": 0.8871,
-    "recall": 0.9997,
-    "f1": 0.94,
-    "truePositive": 3096,
-    "trueNegative": 2736,
-    "falsePositive": 394,
-    "falseNegative": 1
+    "examples": 4312,
+    "accuracy": 0.9529,
+    "precision": 0.9287,
+    "recall": 0.9792,
+    "f1": 0.9533,
+    "truePositive": 2071,
+    "trueNegative": 2038,
+    "falsePositive": 159,
+    "falseNegative": 44
   },
   "focus": [
     "global phishing/smishing/fraud",
-    "India digital-payment, UPI, KYC, bank-impersonation scams (teacher-labeled offline batch)",
-    "multilingual scam patterns (English, Hindi, Hinglish, Spanish, French)"
+    "India digital-payment/UPI/KYC/bank/digital-arrest scams",
+    "multilingual scam patterns (English, Hindi, Hinglish, Spanish, French)",
+    "pre-scam decision shield (before you click/pay/share)"
   ],
   "teacher": {
     "used": true,
     "provider": "adaptionlabs",
     "model": "deepseek-v4-flash",
-    "mode": "offline-labeling-only",
+    "mode": "offline-teacher-labeling-and-generation-only",
     "runtimeDependency": false,
-    "notes": "Capped batches; 22+19 initial labels + 19 from 500-row sample batch before rate limits; no runtime calls."
+    "adaptionLabelledRows": 56,
+    "adaptionGeneratedRows": 150,
+    "notes": "Adaption used offline only (chat completions API) to teacher-label hard examples and generate adversarial multilingual scam/safe examples. Rate-limited by upstream 429; batches were capped. No runtime calls."
   }
 }

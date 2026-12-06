@@ -1,0 +1,14 @@
+{
+  "rows": 117310,
+  "scam": 62673,
+  "safe": 54637,
+  "sources": [
+    "adaption-generated",
+    "adaption-label",
+    "curated",
+    "hf-phishing-email",
+    "synthetic-multilingual",
+    "synthetic-multilingual-v2",
+    "uci-sms"
+  ]
+}

@@ -1,16 +1,25 @@
 # unScam frozen edge model
 - Version: 1.0.0
+- Type: signed-hashed-ngram-logistic-regression
 - Parameters: 4096
-- Training rows: 30231 (balanced 15125 scam / 15106 legitimate)
-- Source library: 75884 rows
-- Holdout: accuracy 0.9366, precision 0.8871, recall 0.9997, F1 0.94
+- Training rows: 21420 (balanced 10710 scam / 10710 legitimate)
+- Source library: 117310 unique rows (real + Adaption-generated + synthetic multilingual)
+- Holdout: accuracy 0.9529, precision 0.9287, recall 0.9792, F1 0.9533
 - Runtime: Cloudflare Pages/Functions + browser (no external inference dependency)
 - Cost per inference: $0
+
 ## Focus
 - Global phishing / smishing / social-engineering / fraud.
-- India digital-payment, UPI, KYC, bank-impersonation scams (offline teacher-labeled examples).
-- Multilingual scam patterns (English, Hindi, Hinglish, Spanish, French).
+- India digital-payment, UPI, KYC, bank-impersonation, digital-arrest, electricity/customs scams.
+- Multilingual patterns (English, Hindi, Hinglish, Spanish, French).
+- Pre-scam decision shield (before you click/pay/share/install).
+
+## Adaption (offline only)
+- Teacher-label rows: 56
+- Generated adversarial/multilingual rows: 150
+- Used via Adaption chat completions API for offline labeling/generation; outputs reviewed/merged into corpus.
+- No Adaption/runtime LLM dependency in production.
+
 ## Provenance
 - Trained deterministically by `npm run train` from `training/corpus.jsonl`.
-- Adaption used offline only as teacher labeler for small capped batches; no runtime Adaption calls.
-- Model SHA-256: `ac1852ac11f669672fa75e8504b11e70baa80d1c6bba4408f8697ba6f49bb9e5`
+- Model SHA-256: `5622d9d182ab74d23bc320affdcd2061a7be184800b974c78031de9220213083`
