@@ -39,7 +39,12 @@ export function CyberSnake() {
     { x: 4, y: 8 },
   ]);
   const foodRef = useRef<Point>({ x: 11, y: 8 });
+  const gameOverRef = useRef(false);
+  const wonRef = useRef(false);
   const currentCase = cases[caseIdx % cases.length]!;
+
+  useEffect(() => { gameOverRef.current = gameOver; }, [gameOver]);
+  useEffect(() => { wonRef.current = won; }, [won]);
 
   function resetGame() {
     snakeRef.current = [
@@ -60,7 +65,7 @@ export function CyberSnake() {
   }
 
   function setDirection(next: Point) {
-    if (gameOver || won) return;
+    if (gameOverRef.current || wonRef.current) return;
     const cur = dirRef.current;
     if (cur.x + next.x === 0 && cur.y + next.y === 0) return;
     dirRef.current = next;
@@ -106,7 +111,7 @@ export function CyberSnake() {
   }
 
   function handleQuizAnswer(choice: 'scam' | 'safe') {
-    if (quizGuess !== null || gameOver || won) return;
+    if (quizGuess !== null || gameOverRef.current || wonRef.current) return;
     setQuizGuess(choice);
     if (choice === currentCase.label) {
       setScore((s) => s + 50);
@@ -114,10 +119,12 @@ export function CyberSnake() {
       for (let i = 0; i < steps; i++) stepTowardFood();
       // Move target ahead so the snake keeps chasing it
       const f = foodRef.current;
-      foodRef.current = {
+      const candidate = {
         x: (f.x + steps) % GRID,
         y: (f.y + (Math.random() > 0.5 ? 1 : 0)) % GRID,
       };
+      const onSnake = snakeRef.current.some((s) => s.x === candidate.x && s.y === candidate.y);
+      foodRef.current = onSnake ? randomFood(snakeRef.current) : candidate;
       setWins((w) => {
         const nextW = w + 1;
         if (nextW >= 5) {
@@ -145,7 +152,9 @@ export function CyberSnake() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (gameOver || won) return;
+      if (gameOverRef.current || wonRef.current) return;
+      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable) return;
       if (e.key === 'ArrowUp' || e.key === 'w') {
         e.preventDefault();
         setDirection({ x: 0, y: -1 });
@@ -211,17 +220,20 @@ export function CyberSnake() {
           ref={canvasRef}
           width={SIZE}
           height={SIZE}
+          role="img"
+          tabIndex={0}
           style={{
             borderRadius: 10,
             border: flash ? '2px solid var(--gq-orange)' : '1.5px solid var(--gq-hairline)',
             boxShadow: flash ? '0 0 20px rgba(244, 62, 1, 0.5)' : 'none',
             transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
             maxWidth: '100%',
+            outlineOffset: 4,
           }}
-          aria-label="Cyber Snake game board"
+          aria-label={`Cyber Snake game board. Score ${score}. Hearts ${hearts}. Wins ${wins} of 5.`}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 48px)', gap: 6 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 48px)', gap: 6 }} role="group" aria-label="Move snake">
           <div />
           <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: -1 })} aria-label="Up">↑</button>
           <div />
@@ -245,12 +257,13 @@ export function CyberSnake() {
       <div className="card-surface" aria-live="polite">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
           <span className="overline" style={{ margin: 0 }}>SCAM QUIZ ({cases.length} QUESTIONS)</span>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Speed">
             {(['slow', 'medium', 'fast'] as const).map((lvl) => (
               <button
                 key={lvl}
                 type="button"
                 className="sample-chip"
+                aria-pressed={level === lvl}
                 style={{
                   background: level === lvl ? 'var(--gq-orange)' : undefined,
                   color: level === lvl ? '#ffffff' : undefined,
@@ -307,7 +320,7 @@ export function CyberSnake() {
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--gq-ink-muted)' }}>
               STEER SNAKE
             </span>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Steer snake">
               <button type="button" className="sample-chip" onClick={() => setDirection({ x: -1, y: 0 })} aria-label="Steer Left">←</button>
               <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: -1 })} aria-label="Steer Up">↑</button>
               <button type="button" className="sample-chip" onClick={() => setDirection({ x: 0, y: 1 })} aria-label="Steer Down">↓</button>
