@@ -12,3 +12,8 @@ molten-ink-template-v3.zip
 # Large AutoScientist model exports
 adaption_qwen3_5_4b_scam_detection_messages_*.tgz
 /tmp/adaption_export/
+
+# Large AutoScientist dataset exports (local artifacts)
+scam_detection_messages (augmented).csv
+scam_detection_messages (augmented).jsonl
+scam_detection_messages (augmented) (1).jsonl

@@ -31,8 +31,12 @@ export const SHIELD_BUILDER_CASES: ShieldBuilderCase[] = [
   { id:'c12', text:'Install AnyDesk so our support team can fix your phone and refund your money now.', label:'scam', tactic:'Remote-access scam', reason:'Remote-access apps let scammers control your device and steal money.', action:'Do not install. Use official support channels.' },
 ];
 
+import generated from './shieldBuilderCases.autoscientist.json';
+
 export function loadShieldBuilderCases(): ShieldBuilderCase[] {
-  // TODO(AutoScientist): when Adaption AutoScientist export is finalized,
-  // import generated JSON here and map to ShieldBuilderCase.
-  return SHIELD_BUILDER_CASES;
+  // AutoScientist-augmented cases (generated from Adaption export). Fallback to hand-picked cases.
+  const g = (generated as unknown as ShieldBuilderCase[]).filter(
+    (c) => c && (c.label === 'scam' || c.label === 'safe') && typeof c.text === 'string' && c.text.length > 10
+  );
+  return g.length >= 8 ? g : SHIELD_BUILDER_CASES;
 }

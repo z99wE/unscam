@@ -1,0 +1,482 @@
+[
+  {
+    "id": "as-1",
+    "text": "Vi: ₹10 credited to account ending 5243. UPI Ref 853081431392.",
+    "label": "legit",
+    "tactic": "Transaction Notification",
+    "reason": "This is a standard transactional alert from a recognized telecom sender ID (Vi) regarding a small credit. It does not request sensitive information, OTPs, or contain suspicious links.",
+    "action": "No immediate action required. You can verify the transaction details directly in your official Vi app or bank statement if needed."
+  },
+  {
+    "id": "as-2",
+    "text": "annual physical scheduled 18 feb 2025 600 location new york",
+    "label": "legit",
+    "tactic": "appointment reminder",
+    "reason": "This is a standard informational notification containing only the date, time, and location for a scheduled medical appointment. It does not request sensitive information, payments, or contain suspicious links, and lacks the urgency or threats typical of scams.",
+    "action": "No risky action is needed. Verify the appointment details with your healthcare provider using a known official contact number if you did not schedule this yourself."
+  },
+  {
+    "id": "as-3",
+    "text": "VOUS AVEZ GAGNÉ $49 DE DELHI POLICE. RÉCLAMEZ ICI HTTPS://UPI-COLLECT.XYZ/CLAIM.",
+    "label": "scam",
+    "tactic": "Impersonation and Phishing Link",
+    "reason": "Legitimate police departments do not distribute cash rewards via UPI links. The message uses a suspicious unofficial domain ('upi-collect.xyz') designed to trick the user into authorizing a UPI payment request. Furthermore, it promises unearned money and oddly combines French text with an Indian authority (Delhi Police",
+    "action": "Do not click the link or provide any personal information. Verify any claims through official channels, block the sender immediately, and report the message as spam on WhatsApp."
+  },
+  {
+    "id": "as-4",
+    "text": "fedex package rg52in waiting confirm address httprebrandlyyxr7c0",
+    "label": "scam",
+    "tactic": "Smishing / Impersonation",
+    "reason": "The message impersonates FedEx to create false urgency regarding a package delivery and directs the user to a suspicious, malformed shortened URL. This is a common phishing tactic designed to steal personal information or credentials.",
+    "action": "Do not click the link. Delete the message and verify any package status directly through the official FedEx website or app using your official tracking number."
+  },
+  {
+    "id": "as-5",
+    "text": "please review attached contract share feedback 19 mar 2025",
+    "label": "legit",
+    "tactic": "Business communication",
+    "reason": "The message is a routine request for document review with a specific date. It does not contain urgent threats, suspicious links, or requests for sensitive credentials typically found in scams.",
+    "action": "Verify the sender's identity and ensure any attached files are scanned for malware before opening."
+  },
+  {
+    "id": "as-6",
+    "text": "train ticket booked 6 feb 2025 pnr 3 seat 32 coach b3",
+    "label": "legit",
+    "tactic": "transactional notification",
+    "reason": "The message is a standard booking confirmation containing travel details (date, PNR, seat, and coach) and does not contain any suspicious links, requests for payment, or urgency tactics.",
+    "action": "No risky action needed. Keep the message for travel reference, and if any verification is required, use the official railway app or website directly."
+  },
+  {
+    "id": "as-7",
+    "text": "upi id blocked reregister httprebrandlygncyui restore transactions immediately",
+    "label": "scam",
+    "tactic": "Phishing links and Induced urgency",
+    "reason": "The message creates false urgency by claiming the user's UPI ID is blocked and directs them to a suspicious, malformed link to reregister. This is a common technique used to steal credentials or banking details.",
+    "action": "Do not click the link, share OTPs/PINs, or send money. Delete the message and report the sender as spam. Verify your account status directly through the official bank or UPI app, or by contacting customer support via official channels."
+  },
+  {
+    "id": "as-8",
+    "text": "start date 1 26 02 hourahead hour 19 ancillary schedules awarded variances detected log messages parsing file portland westdesk california scheduling iso final schedules 2002012619 txt",
+    "label": "scam",
+    "tactic": "Automated System Noise / Spam Bot",
+    "reason": "The message consists of incoherent technical log data and scheduling information unrelated to personal communication. This is characteristic of automated spam bots or misrouted systems testing active phone numbers before deploying phishing attacks.",
+    "action": "Do not reply or engage. Block the sender immediately, delete the message, and report it as spam within the application."
+  },
+  {
+    "id": "as-9",
+    "text": "USPS: refund processed to source ₹2,350. Sunita For details use official app or https://google.com.",
+    "label": "scam",
+    "tactic": "Impersonation and Fake Refund",
+    "reason": "The message impersonates USPS, a United States postal service, but claims to process a refund in Indian Rupees (₹). This geographical and currency mismatch is a clear indicator of a phishing attempt targeting Indian users. Additionally, official agencies rarely send refund notifications via WhatsApp.",
+    "action": "Do not click the link or provide any personal information. Delete the message immediately and block the sender. Verify any refund claims directly through your official bank app or by visiting the official USPS website via a browser."
+  },
+  {
+    "id": "as-10",
+    "text": "कृपया टीम आउटिंगसाठी गुगल फॉर्म भरा httpowlye7yft9",
+    "label": "scam",
+    "tactic": "Phishing Link",
+    "reason": "या संदेशातील URL (httpowlye7yft9) विकृत आणि संशयास्पद आहे, ज्यात Google फॉर्मच्या वैध डोमेनची (google.com) रचना नाही. टीम आउटिंगसाठी फॉर्म भरण्याच्या निमित्ताने असे अनपेक्षित संदेश वापरून वापरकर्त्यांची वैयक्तिक माहिती किंवा क्रेडेन्शियल्स चोरण्याचा प्रयत्न केला जातो.",
+    "action": "कोणत्याही परिस्थितीत दिलेल्या लिंकवर क्लिक करू नका. संदेश डिलीट करा आणि कोणतीही माहिती देण्यापूर्वी तुमच्या व्यवस्थापकाशी किंवा एचआर (HR) विभागाशी अधिकृत संपर्क माध्यमांद्वारे तपासणी करा."
+  },
+  {
+    "id": "as-11",
+    "text": "एडिसन ने सही कहा है, \"एक मूर्ख एक बुद्धिमान व्यक्ति के उत्तर दे सकने से अधिक प्रश्न पूछ सकता है\" अब आप जानते हैं कि वाइवा (ViVa) के दौरान हम सभी क्यों चुप हैं.. शुभ प्रभात, शुभ रात्रि, शुभ संध्या, शुभ रात्रि पुनः :-)",
+    "label": "legit",
+    "tactic": "सामाजिक / हास्यपूर्ण अभिवादन",
+    "reason": "इस संदेश में एक हास्यपूर्ण प्रेरणादायक उद्धरण और विवा (मौखिक परीक्षा) से जुड़ा मज़ाक शामिल है, जिसके बाद सामान्य अभिवादन (शुभ प्रभात, शुभ रात्रि आदि) दिए गए हैं। इसमें कोई दुर्भावनापूर्ण लिंक, संवेदनशील जानकारी, ओटीपी या धन की मांग नहीं है, जो धोखाधड़ी के संदेशों की विशेषता होती है।",
+    "action": "किसी भी जोखिम भरी कार्रवाई की आवश्यकता नहीं है। यह एक सामान्य सामाजिक संदेश है जिसे आप सुरक्षित रूप से पढ़ सकते हैं, उस पर जवाब दे सकते हैं या अनदेखा कर सकते हैं।"
+  },
+  {
+    "id": "as-12",
+    "text": "ola ride arriving 56 minutes driver neha 9410782529",
+    "label": "legit",
+    "tactic": "Ride-hailing Notification",
+    "reason": "The message appears to be a standard transactional update providing ride status, driver details, and contact information. It contains no requests for sensitive data, OTPs, passwords, or suspicious links.",
+    "action": "Verify the driver's details and vehicle number within the official Ola app before boarding the ride, rather than relying solely on this message."
+  },
+  {
+    "id": "as-13",
+    "text": "real estate returns 40000 monthly invest 9876012345",
+    "label": "scam",
+    "tactic": "Fake investment opportunity",
+    "reason": "The message promises unrealistic guaranteed monthly returns without providing any company details, legal documentation, or risk disclosures. Legitimate financial institutions do not solicit investments via personal mobile numbers.",
+    "action": "Do not contact the number or send any money. Block the sender immediately and report the message. Verify investments only through SEBI-registered advisors."
+  },
+  {
+    "id": "as-14",
+    "text": "reminder appointment dr jennifer 17 oct 2025 1045",
+    "label": "legit",
+    "tactic": "appointment reminder",
+    "reason": "The message is a straightforward informational notification providing specific date and time details for a medical appointment. It contains no suspicious links, requests for sensitive data, OTPs, or urgent threats typical of scams.",
+    "action": "Verify the appointment details in your personal calendar or contact the clinic directly using a known official number if you did not schedule this visit."
+  },
+  {
+    "id": "as-15",
+    "text": "reminder q81 earnings call 20 sep 2025 dialin details",
+    "label": "legit",
+    "tactic": "Corporate Notification",
+    "reason": "The message is a standard informational reminder for a scheduled corporate earnings call. It lacks common scam indicators such as urgency, requests for sensitive data, or suspicious payment links.",
+    "action": "No risky action is needed. If the message was unsolicited, verify the sender's identity and cross-check the event details through the official company investor relations website before joining."
+  },
+  {
+    "id": "as-16",
+    "text": "covid treatment discovered big pharma hiding get httpverifysecurecomolygyx",
+    "label": "scam",
+    "tactic": "Phishing & Health Misinformation",
+    "reason": "The message uses a sensational conspiracy narrative about hidden medical treatments to manipulate emotions and induce curiosity, directing the recipient to click a suspicious, malformed URL designed to steal information or distribute malware.",
+    "action": "Do not click the link. Verify health information through official government health portals or trusted medical professionals. Block the sender, delete the message, and report it as spam or fraud."
+  },
+  {
+    "id": "as-17",
+    "text": "look ice volume reports every day 10 20 volumes transactions eol 300 350 transactions per day east power ice approx 45 50 transactions per day",
+    "label": "legit",
+    "tactic": "business_reporting",
+    "reason": "The message appears to be a fragmented business update or status report regarding transaction volumes. It contains no call to action, no suspicious links, and no requests for sensitive information or money.",
+    "action": "If the sender is a known professional contact, acknowledge the report. If the sender is unknown, ignore the message or ask for clarification regarding the context. Always use official channels for any required actions."
+  },
+  {
+    "id": "as-18",
+    "text": "anybody knows get inexpensive quadrature encoders optical encoders b outputs thank",
+    "label": "legit",
+    "tactic": "Technical Inquiry",
+    "reason": "The message is a genuine request for sourcing specific electronic components (quadrature encoders). It lacks phishing links, urgency, impersonation, or requests for sensitive financial information.",
+    "action": "No security action required. Respond with supplier information if known, or ignore if the message was received in error."
+  },
+  {
+    "id": "as-19",
+    "text": "safe trip nigeria wish happiness soon company share moments",
+    "label": "scam",
+    "tactic": "Social Engineering / Wrong Number Hook",
+    "reason": "The message uses broken English and unsolicited, overly friendly language to initiate a conversation without prior context. This is a common 'wrong number' tactic used to build rapport with strangers before transitioning into romance or investment scams.",
+    "action": "Do not respond to the message. Block the sender immediately and report the number as spam within the messaging app."
+  },
+  {
+    "id": "as-20",
+    "text": "please fill google form team outing httprebrandlyyt3pm2",
+    "label": "scam",
+    "tactic": "Phishing / Data Harvesting",
+    "reason": "The message uses a generic request and a suspicious shortened URL (rebrandly) to obscure its destination. Sending corporate form requests via SMS is irregular, and scammers often use fake 'team outing' lures to harvest personal data or credentials through fraudulent forms.",
+    "action": "Do not click the link. Verify the request directly with your HR department or manager through official internal communication channels."
+  },
+  {
+    "id": "as-21",
+    "text": "PRIVATE! Your 2004 Account Statement for 07742676969 shows 786 unredeemed Bonus Points. To claim call 08719180248 Identifier Code: 45239 Expires",
+    "label": "scam",
+    "tactic": "Reward Claim Vishing / Premium Rate Fraud",
+    "reason": "The message uses a classic lure of 'unredeemed bonus points' from an outdated, vaguely referenced account to entice the user. It creates artificial urgency with an expiring 'Identifier Code' and directs the user to call an unknown number, which likely leads to a fraudulent operator, credential harvesting, or a premium-",
+    "action": "Do not call the number provided. Delete the message and block the sender. If you have concerns about actual account rewards, contact the service provider directly through their official, verified website or mobile app."
+  },
+  {
+    "id": "as-22",
+    "text": "तुमच्या आगामी वैद्यकीय नियुक्तीसाठी पुष्टीकरण आवश्यक आहे. जर तुम्ही २४ तासांच्या आत पुष्टी केली नाही, तर ती रद्द केली जाईल. कृपया तुमची स्लॉट कायम ठेवण्यासाठी https://health.example.org/confirm ला भेट द्या.",
+    "label": "scam",
+    "tactic": "Phishing with Induced Urgency",
+    "reason": "हा संदेश वैद्यकीय नियुक्तीच्या बाबतीत आणखीन तपशील न देता २४ तासांची कृत्रिम तातडी निर्माण करतो, जे फिशिंगची एक सामान्य युक्ती आहे. तसेच, यात वापरलेली लिंक असत्याच डोमेनवर असून वापरकर्त्याला त्यावर क्लिक करण्यास भाग पाडते, ज्यामुळे वैयक्तिक माहितीची चोरी होऊ शकते.",
+    "action": "दिलेल्या लिंकवर क्लिक करू नका. तुमची नियुक्ती पुष्टी करण्यासाठी थेट रुग्णालयाशी किंवा आरोग्य सेवा प्रदात्याशी त्यांच्या अधिकृत दूरध्वनी क्रमांकावरून संपर्क साधा."
+  },
+  {
+    "id": "as-23",
+    "text": "साराह क्षमा करें, उम्मीद से अधिक समय लगा, कृपया बेझिझक शब्दों में फेरबदल करें, शुभकामनाएं सहित माइक।",
+    "label": "legit",
+    "tactic": "व्यक्तिगत/पेशेवर संचार",
+    "reason": "यह संदेश किसी कार्य में देरी के बारे में एक विनम्र अपडेट और सामग्री को संपादित करने का अनुरोध है। इसमें कोई फिशिंग लिंक, वित्तीय लेन-देन का अनुरोध, ओटीपी मांग, या घोटालों में आम तौर पर देखी जाने वाली तात्कालिकता की रणनीति शामिल नहीं है।",
+    "action": "किसी विशेष जोखिम भरी कार्रवाई की आवश्यकता नहीं है। यदि आप प्रेषक को जानते हैं, तो आप सामान्य रूप से उत्तर दे सकते हैं। यदि प्रेषक अज्ञात है, तो किसी भी जानकारी साझा करने से पहले पहचान सत्यापित कर लें।"
+  },
+  {
+    "id": "as-24",
+    "text": "train ticket booked 3 aug 2025 pnr 33 seat 32 coach b3",
+    "label": "legit",
+    "tactic": "transactional notification",
+    "reason": "The message is a standard booking confirmation containing specific travel details (date, PNR, seat, and coach) without any suspicious links, requests for sensitive data, or urgent threats.",
+    "action": "Save the message for travel reference. If you did not initiate this booking, verify the PNR status directly on the official railway website or app."
+  },
+  {
+    "id": "as-25",
+    "text": "application michael university received decision 26 aug 2025",
+    "label": "legit",
+    "tactic": "educational notification",
+    "reason": "The message appears to be a straightforward informational update regarding a university application status. It contains no phishing links, urgent demands for payment, or requests for sensitive credentials.",
+    "action": "Do not click any links if provided. Instead, verify your application status by logging directly into the official university portal or checking your registered email."
+  },
+  {
+    "id": "as-26",
+    "text": "google account alert signin unknown device confirm httpbitlyprw7lc",
+    "label": "scam",
+    "tactic": "Phishing / Impersonation",
+    "reason": "The message impersonates Google to create a false sense of urgency regarding an unknown device sign-in. It uses a suspicious shortened URL instead of an official domain to harvest user credentials.",
+    "action": "Do not click the link, share OTPs or passwords, or install unknown apps. Verify your account status directly by logging into the official Google website or app through a trusted browser."
+  },
+  {
+    "id": "as-27",
+    "text": "Your warranty registration was received. Keep your receipt for future claims.",
+    "label": "legit",
+    "tactic": "Service Confirmation",
+    "reason": "The message is a standard informational confirmation of a user-initiated warranty registration. It contains no suspicious links, requests for sensitive information, or urgent payment demands.",
+    "action": "No action is required. Keep the receipt safely for your records, and verify with the brand directly if you did not register a product."
+  },
+  {
+    "id": "as-28",
+    "text": "बधाई हो, आपने दीवाली लकी ड्रॉ में ₹4500 जीते हैं, दावा करने के लिए 7182138214 पर कॉल करें",
+    "label": "scam",
+    "tactic": "फर्जी लॉटरी/पुरस्कार घोटाला",
+    "reason": "यह संदेश बिना किसी टिकट खरीदे या भाग लिए लॉटरी जीतने का दावा करता है। उपयोगकर्ता को पुरस्कार का दावा करने के लिए एक निजी मोबाइल नंबर पर कॉल करने के लिए कहा जाता है, जो एक सामाजिक इंजीनियरिंग तकनीक है। यह उपयोगकर्ता को फंसाने और उनसे प्रोसेसिंग शुल्क वसूलने या OTP/PIN जैसी संवेदनशील जानकारी चुराने का प्रयास है।",
+    "action": "दिए गए नंबर पर कॉल न करें। संदेश को तुरंत हटा दें, सेंडर को ब्लॉक करें और इसे स्पैम के रूप में रिपोर्ट करें। किसी भी प्रकार का पैसा न भेजें और व्यक्तिगत जानकारी साझा न करें।"
+  },
+  {
+    "id": "as-29",
+    "text": "jeff michelle ken daily update escapenumber th enjoy weekend everyone suzanne igsupdate xls",
+    "label": "scam",
+    "tactic": "स्पैम / फ़िशिंग (Spam / Phishing)",
+    "reason": "यह संदेश अर्थहीन शब्दों, यादृच्छिक नामों और फ़ाइल एक्सटेंशन ('xls') का उपयोग करता है। यह स्पैम बॉट्स द्वारा फ़िल्टर को बायपास करने और उपयोगकर्ताओं को दुर्भावनापूर्ण फ़ाइलें डाउनलोड करने या लिंक पर क्लिक करने के लिए बरगलाने की एक सामान्य तकनीक है।",
+    "action": "इस संदेश का कोई उत्तर न दें, किसी भी लिंक पर क्लिक न करें या फ़ाइल डाउनलोड न करें। प्रेषक को ब्लॉक करें और संदेश को तुरंत हटा दें।"
+  },
+  {
+    "id": "as-30",
+    "text": "amazon india great sale winner collect iphone 15 gift clicking httptinyurlcom0bk6tw",
+    "label": "scam",
+    "tactic": "Phishing / Prize Fraud",
+    "reason": "The message impersonates a trusted brand (Amazon India) and claims an unsolicited high-value prize (iPhone 15) to create excitement. It lures the user into clicking a suspicious, shortened URL, which is a common tactic for harvesting credentials or personal information.",
+    "action": "Do not click the link, share OTPs/PINs, or install unknown apps. Block and report the sender immediately. Always verify any promotions directly through the official Amazon app or website."
+  },
+  {
+    "id": "as-31",
+    "text": "\"CHA QUITEAMUZING THATSCOOL BABE,PROBPOP IN & CU SATTHEN HUNNY 4BREKKIE! LOVE JEN XXX. PSXTRA LRG PORTIONS 4 ME PLEASE \"",
+    "label": "legit",
+    "tactic": "Personal communication",
+    "reason": "The message is an informal, personal conversation arranging a casual meetup for breakfast. It contains no phishing links, requests for money, OTPs, credentials, or urgency tactics typical of scams.",
+    "action": "No security precautions are necessary; respond normally to confirm the meeting details. If any action is ever required, use official channels rather than message links."
+  },
+  {
+    "id": "as-32",
+    "text": "TRAI: password changed $999. For details use official app or https://hdfcbank.com.",
+    "label": "scam",
+    "tactic": "Impersonation and Phishing",
+    "reason": "TRAI is a telecom regulatory body and does not manage bank passwords or charge fees for banking services. The message is highly suspicious due to the logical inconsistency of mixing a government entity with a bank link, the random monetary value ($999), and the use of USD instead of INR for an Indian context, indicatin",
+    "action": "Do not click the link or provide any personal information. Verify your account status directly through your bank's official app or by calling the customer care number printed on your card. Delete the message and report it as spam to your telecom provider."
+  },
+  {
+    "id": "as-33",
+    "text": "मी स्टेजवर किती वेळा सांगितलं, सगळे हसायचे. तुम्ही ऐकत नाही आहा.",
+    "label": "legit",
+    "tactic": "वैयक्तिक संभाषण",
+    "reason": "हा एक वैयक्तिक संभाषणाचा भाग असलेला संदेश आहे. यात फिशिंग लिंक्स, पैशांच्या मागणी, OTP किंवा संवेदनशील माहितीची कोणतीही विनंती नाही, तसेच यात फसवणुकीचे कोणतेही निदर्शक तंत्र नाही.",
+    "action": "कोणतीही जोखमीची कृती आवश्यक नाही. जर पाठवणारा अपरिचित असेल, तर त्याची ओळख पडताळून घेतल्याशिवाय पुढील संभाषण टाळा."
+  },
+  {
+    "id": "as-34",
+    "text": "Your phone bill is ready to view in the app. Autopay is scheduled for Friday.",
+    "label": "legit",
+    "tactic": "Billing Notification",
+    "reason": "The message is a routine informational update regarding a billing cycle and autopay status. It lacks suspicious links, requests for sensitive data like OTPs or PINs, and any false sense of urgency.",
+    "action": "No immediate action is required. To review the bill, users should manually log into the official service provider's app directly."
+  },
+  {
+    "id": "as-35",
+    "text": "USPS: Your package has a pending customs fee. Pay at https://usps-customs-fee.xyz to release it.",
+    "label": "scam",
+    "tactic": "Phishing and Impersonation",
+    "reason": "The message impersonates USPS and directs the user to a suspicious third-party domain (.xyz) instead of the official usps.com website. This is a common tactic used to trick users into paying fake customs fees and stealing credit card information.",
+    "action": "Do not click the link or provide any payment details. Delete the message and verify the status of any expected packages directly via the official USPS website or mobile app using your tracking number."
+  },
+  {
+    "id": "as-36",
+    "text": "Kotak Bank alert: aapka account block ho jayega. Abhi verify karo https://upi-collect.xyz/k",
+    "label": "scam",
+    "tactic": "Phishing, Impersonation, and Induced Urgency",
+    "reason": "The message impersonates Kotak Bank and uses the threat of account blocking to create panic. It directs the user to a suspicious, non-official domain (.xyz) instead of the official bank website, aiming to steal credentials or facilitate payment fraud.",
+    "action": "Do not click the link. Delete the message immediately and verify your account status directly through the official banking app or by calling the bank's official customer care number."
+  },
+  {
+    "id": "as-37",
+    "text": "swiggy order delivery track httptinyurlcom236sot",
+    "label": "scam",
+    "tactic": "Phishing via shortened URL / Impersonation",
+    "reason": "The message impersonates Swiggy and uses a generic URL shortener (tinyurl) rather than an official domain. Legitimate companies typically use their own domains for tracking, and the message lacks specific order details, making it highly likely to be an attempt to steal credentials or install malware.",
+    "action": "Do not click the link. Delete the message and verify your order status directly through the official Swiggy app or website."
+  },
+  {
+    "id": "as-38",
+    "text": "How is your schedule next week? I am out of town this weekend.",
+    "label": "legit",
+    "tactic": "Personal Conversation / Scheduling",
+    "reason": "The message is a standard casual inquiry about availability that contains no suspicious links, requests for sensitive information, or urgent demands typical of scams.",
+    "action": "Respond normally if you know the sender. If the number is unknown, verify their identity before sharing specific schedule details."
+  },
+  {
+    "id": "as-39",
+    "text": "company hiring freshers salary rs 46500 pm interview today call 7760091053",
+    "label": "scam",
+    "tactic": "Fake Job Offer",
+    "reason": "The message uses a generic 'company' name without identification, promises an unrealistically high salary for freshers to attract victims, creates artificial urgency by stating the interview is 'today', and directs the user to a private mobile number instead of official corporate channels.",
+    "action": "Do not call the number provided. Verify the job posting on the company's official website or LinkedIn. Never pay any registration fees, share personal documents, or provide OTPs for an interview."
+  },
+  {
+    "id": "as-40",
+    "text": "reminder appointment dr john 6 jan 2025 900",
+    "label": "legit",
+    "tactic": "appointment_reminder",
+    "reason": "The message is a straightforward informational notification regarding a scheduled medical visit. It contains no urgent threats, suspicious links, or requests for sensitive information such as OTPs, passwords, or payments.",
+    "action": "Verify the appointment time with your personal records. If you did not schedule this visit, contact the clinic directly using a known, verified phone number."
+  },
+  {
+    "id": "as-41",
+    "text": "dhl package held customs pay clearance fee 36000 httpverifysecurecomhu8arq",
+    "label": "scam",
+    "tactic": "Impersonation / Phishing Link / Induced Urgency",
+    "reason": "The message impersonates a courier service (DHL), creates a false sense of urgency by claiming a package is held at customs, and demands a large clearance fee via a suspicious, non-official URL.",
+    "action": "Do not click the link or provide any payment details. Verify the shipment status directly by visiting the official DHL website or contacting their verified customer support."
+  },
+  {
+    "id": "as-42",
+    "text": "I to am looking forward to all the sex cuddling.. Only two more sleeps",
+    "label": "legit",
+    "tactic": "Personal Communication",
+    "reason": "The message indicates an ongoing personal conversation between known individuals and contains no requests for money, credentials, or malicious links typical of fraudulent activity.",
+    "action": "No risky action needed. Just ensure the sender is a known and trusted contact before responding to personal messages."
+  },
+  {
+    "id": "as-43",
+    "text": "flight ai356 27 oct 2025 departs 700 checkin opens 24 hrs",
+    "label": "legit",
+    "tactic": "Transactional Flight Alert",
+    "reason": "The message contains standard flight itinerary information, including the flight number, date, and check-in timing. It does not request sensitive data, payments, or include suspicious links.",
+    "action": "No immediate action is required. If you did not book this ticket, verify the flight status directly through the official airline app or website."
+  },
+  {
+    "id": "as-44",
+    "text": "amazon account locked verify identity httpverifysecurecomlmw6xg",
+    "label": "scam",
+    "tactic": "Phishing via impersonation and false urgency",
+    "reason": "The message falsely claims the user's Amazon account is locked and directs them to a suspicious, non-official URL designed to steal their login credentials.",
+    "action": "Do not click the link, share OTPs, or install unknown apps. Delete the message and verify your account status directly by logging into the official Amazon app or website."
+  },
+  {
+    "id": "as-45",
+    "text": "please complete annual performance review hr portal 13 aug 2025",
+    "label": "legit",
+    "tactic": "Corporate HR Notification",
+    "reason": "The message is a standard administrative reminder regarding an upcoming performance review. It contains no suspicious links, requests for sensitive credentials or OTPs, financial demands, or induced urgency typical of phishing attempts.",
+    "action": "Verify the requirement by logging into your official company HR portal directly through a trusted bookmark or known internal directory, rather than clicking on any message links."
+  },
+  {
+    "id": "as-46",
+    "text": "mutual fund returns 50 yearly invest 15 lakhs 9999888877",
+    "label": "scam",
+    "tactic": "Fake investment opportunity",
+    "reason": "The message promises an unrealistically high 50% yearly return on mutual funds, which is a classic red flag for investment fraud. It uses an unsolicited personal phone number to solicit a large investment while lacking any legitimate company details or SEBI registration.",
+    "action": "Do not call the number, reply, or transfer any money. Verify any investment opportunity through official SEBI-registered channels, block the sender, and report the message as spam on WhatsApp."
+  },
+  {
+    "id": "as-47",
+    "text": "work home earn 1500week liking facebook posts experience apply httpprizeportalin0hu8eb",
+    "label": "scam",
+    "tactic": "नकली नौकरी ऑफर / फ़िशिंग",
+    "reason": "यह संदेश न्यूनतम मेहनत (फेसबुक पोस्ट पसंद करने) के बदले अवास्तविक कमाई (1500/सप्ताह) का लालच देता है और आवेदन के लिए एक संदिग्ध, विकृत URL का उपयोग करता है, जो फ़िशिंग और नौकरी धोखाधड़ी की विशिष्ट तकनीक है।",
+    "action": "लिंक पर क्लिक न करें और कोई व्यक्तिगत जानकारी, OTP या पासवर्ड साझा न करें। पैसे न भेजें और कोई अज्ञात ऐप इंस्टॉल न करें। तुरंत प्रेषक को ब्लॉक करें और व्हाट्सएप पर संदेश को स्पैम के रूप में रिपोर्ट करें।"
+  },
+  {
+    "id": "as-48",
+    "text": "annual physical scheduled 24 mar 2025 745 location mumbai",
+    "label": "legit",
+    "tactic": "appointment reminder",
+    "reason": "The message is a simple informational notification regarding a scheduled medical appointment. It contains neutral scheduling details without any requests for sensitive information, payments, OTPs, or suspicious links.",
+    "action": "No risky action needed. If you did not schedule this visit, verify the appointment through your healthcare provider's official app or known contact number."
+  },
+  {
+    "id": "as-49",
+    "text": "Payment received: $1,250.00 from John Doe. Thank you for your business. Receipt attached.",
+    "label": "scam",
+    "tactic": "Fake Payment Notification / Phishing",
+    "reason": "The message uses a generic placeholder name ('John Doe') and references an attached receipt via SMS, which is technically unsupported without a malicious link. This is a common social engineering tactic to trick users into clicking links or downloading malware disguised as a receipt.",
+    "action": "Do not click any links or open attachments. Delete the message and verify your account balance directly through your official banking application or website."
+  },
+  {
+    "id": "as-50",
+    "text": "preapproved home loan rs 38500 65 interest apply httprebrandly8zelzo",
+    "label": "scam",
+    "tactic": "Fake Loan Offer / Phishing",
+    "reason": "The message promotes an unsolicited, pre-approved home loan without identifying any legitimate bank. It relies on a suspicious, shortened URL (rebrandly) instead of an official domain to hide the destination, which is a common tactic to lure victims into clicking malicious links.",
+    "action": "Do not click the link. Block the sender and delete the message. If you need a loan, always apply directly through the official website, app, or branch of a registered financial institution."
+  },
+  {
+    "id": "as-51",
+    "text": "electricity bill overdue rs 37000 pay httptinyurlcomrmyo0u connection cut 2 hrs",
+    "label": "scam",
+    "tactic": "Impersonation, Induced Urgency & Phishing Link",
+    "reason": "The message impersonates an electricity provider, creating false urgency by threatening disconnection within 2 hours. It uses a suspicious shortened URL (tinyurl) instead of an official domain and demands immediate payment without providing any consumer account details.",
+    "action": "Do not click the link. Verify your bill status directly through the official electricity provider's app, website, or customer care number, and report the message as spam."
+  },
+  {
+    "id": "as-52",
+    "text": "swiggy order delivery track httpowly81shim",
+    "label": "scam",
+    "tactic": "Phishing link / Brand Impersonation",
+    "reason": "The message impersonates a popular food delivery service but uses a malformed, non-branded URL instead of an official domain. Legitimate delivery updates are typically sent via verified SMS or app notifications, making this a common phishing tactic designed to steal personal data or login credentials.",
+    "action": "Do not click the link. Delete the message, block the sender, and track your order status directly through the official Swiggy app or website."
+  },
+  {
+    "id": "as-53",
+    "text": "fw king ranch balancing xls saxet flowing 5200 ish",
+    "label": "scam",
+    "tactic": "Spam/Filter Evasion",
+    "reason": "The message consists of grammatically incoherent text and unrelated keywords ('fw king ranch', 'xls', 'saxet flowing', '5200 ish'). This is characteristic of spam bots attempting to bypass security filters or test active phone numbers.",
+    "action": "Do not reply or click any links. Block the sender and report the message as spam."
+  },
+  {
+    "id": "as-54",
+    "text": "fedex package rg23in waiting confirm address httprebrandlyfx9364",
+    "label": "scam",
+    "tactic": "कुरियर सेवेचे नक्कलीकरण आणि फिशिंग (Phishing via Courier Impersonation)",
+    "reason": "हा संदेश एका ज्ञात कुरियर सेवेचे (FedEx) नाव वापरून पॅकेज डिलिव्हीबाबत खोटी तातडी निर्माण करतो. त्यामध्ये अधिकृत डोमेन ऐवजी एक संशयित आणि विकृत लिंक (httprebrandlyfx9364) दिली आहे, जी वैयक्तिक माहितीची चोरी करण्यासाठी किंवा मालवेअर पाठवण्यासाठी वापरली जाते.",
+    "action": "लिंकवर क्लिक करू नका. पॅकेजची स्थिती थेट अधिकृत FedEx वेबसाइट किंवा अॅपवर ट्रॅकिंग आयडी वापरून तपासा. प्रेषक ब्लॉक करा आणि संदेश डिलीट करा."
+  },
+  {
+    "id": "as-55",
+    "text": "BSES: पार्सल थांबवले आहे, आता ₹499 शुल्क भरा https://upi-collect.xyz/p",
+    "label": "scam",
+    "tactic": "उत्पादकाची बनावट ओळख व फिशिंग लिंक",
+    "reason": "हा संदेश वीज वितरण कंपनी (BSES) असल्याचे नाटक करतो, परंतु पार्सल थांबवल्याची कारणे सांगून त्यांच्या सेवेशी निगडित नसलेल्या एका संशयास्पद लिंकवर ₹499 चे पेमेंट करण्याचे दबाव टाकतो. हे संदेशातील विरोधाभास आणि बनावट लिंक यांमुळे फसवणुकीचा प्रकार आहे.",
+    "action": "कोणत्याही परिस्थितीत दिलेल्या लिंकवर क्लिक करू नका किंवा पैसे पाठवू नका. पार्सलची स्थिती थेट अधिकृत कुरिअर कंपनीकडून तपासा आणि BSES च्या अधिकृत वेबसाइटवरील क्रमांकावर संपर्क करून खात्री करा. तसेच, या पाठवणाऱ्याला ब्लॉक करून तक्रार दाखल करा."
+  },
+  {
+    "id": "as-56",
+    "text": "Has ganado Rs 499 de Delhi Police. Reclama aquí https://kyc-update.in.net/claim.",
+    "label": "scam",
+    "tactic": "Impersonation and Phishing",
+    "reason": "The message impersonates a government authority (Delhi Police) by offering a fake cash reward. It uses a suspicious link with 'kyc-update', a common phishing keyword, to steal sensitive information. Additionally, the Spanish language mismatches the Indian context (Delhi Police, Rs), and the URL is not an official gover",
+    "action": "Do not click the link, share OTP/PIN/passwords, or install unknown apps. Delete the message, block the sender, and report it to the cyber crime portal."
+  },
+  {
+    "id": "as-57",
+    "text": "K..k..i'm also fine:)when will you complete the course?",
+    "label": "legit",
+    "tactic": "Personal Conversation",
+    "reason": "यह एक सामान्य और निजी बातचीत वाला संदेश है जिसमें किसी कोर्स के बारे में पूछा गया है। इसमें किसी भी प्रकार की तात्कालिकता, संदिग्ध लिंक, या OTP और पासवर्ड जैसी संवेदनशील जानकारी मांगने जैसी धोखाधड़ी की कोई विशेषता मौजूद नहीं है।",
+    "action": "यदि आपको प्रेषक को पहचानते हैं, तो आप सामान्य रूप से जवाब दे सकते हैं। इसमें किसी प्रकार का सुरक्षा जोखिम नहीं है।"
+  },
+  {
+    "id": "as-58",
+    "text": "flight ai392 6 apr 2025 departs 930 checkin opens 24 hrs",
+    "label": "legit",
+    "tactic": "flight_notification",
+    "reason": "The message is a standard informational SMS providing flight itinerary and check-in details. It contains no suspicious links, urgent demands, or requests for sensitive information or payments.",
+    "action": "No urgent action is required. To be safe, complete your check-in using the official airline website or mobile app rather than any message links."
+  },
+  {
+    "id": "as-59",
+    "text": "unni thank dear rechargerakhesh",
+    "label": "legit",
+    "tactic": "Personal Communication",
+    "reason": "The message appears to be a fragmented, informal personal communication, possibly confirming a mobile recharge between individuals. It contains no phishing links, requests for sensitive information like OTPs or passwords, threats, or malicious payment requests.",
+    "action": "No risky action is required. If the sender is unknown, you can safely ignore or delete the message."
+  },
+  {
+    "id": "as-60",
+    "text": "Aapko sirf product rating karna hai. Har rating par ₹100. Monthly income ₹50,000. Pehle ₹2000 registration fee bhejo. Ye official company hai.",
+    "label": "scam",
+    "tactic": "Fake Job Offer / Advance Fee Fraud",
+    "reason": "The message lures the user with unrealistic earnings for a low-effort task and demands an upfront 'registration fee'. Legitimate companies never ask candidates to pay money to secure a job or task.",
+    "action": "Do not send any money or share personal details. Block the sender immediately and report the message as spam to your telecom provider or the National Cyber Crime Portal."
+  }
+]
