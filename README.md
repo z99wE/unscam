@@ -71,7 +71,18 @@ flowchart TD
 4. **Guides the user:** It gives clear, practical next steps so the user can make a safer decision.
 5. **Teaches the pattern:** Play mode turns real scam patterns into a quick Shield Builder game.
 
-## AutoScientist / Adaption artifacts in this repo
+## How we used Adaption in the build
+
+We used multiple Adaption product capabilities in the offline build pipeline (not in the live user runtime):
+
+- **Dataset creation & curation:** built scam/legit datasets from real public sources, then selected hard cases (UPI/KYC, digital arrest, lookalike domains, Hinglish, pressure tactics).
+- **Data adaption / augmentation:** expanded and improved the dataset (quality 6.0 → 8.0, C → B) to create stronger training coverage.
+- **Decision/label generation:** generated structured outputs (label, tactic, reason, safe action) used for both model training and the Shield Builder game.
+- **Synthetic/adversarial hard cases:** added invented and adversarial examples to cover tricky scam patterns and reduce false positives.
+- **AutoScientist training/evaluation:** ran AutoScientist SFT (Qwen/Qwen3.5-4B LoRA, succeeded, 3/3 iterations, best win rate 0.4548) and exported the augmented results.
+- **Distillation into production:** imported 3,909 new unique rows from the AutoScientist-augmented export, retrained the frozen edge model (28,372 balanced rows, holdout accuracy 0.9082 / F1 0.9104), and deployed the result.
+
+## Adaption artifacts in this repo
 
 - `training/autoscientist/` — AutoScientist-ready dataset/objective.
 - `training/autoscientist_augmented.jsonl` — balanced rows imported from AutoScientist augmented export.
