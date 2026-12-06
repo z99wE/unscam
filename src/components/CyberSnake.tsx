@@ -29,6 +29,7 @@ export function CyberSnake() {
   const [gameOver, setGameOver] = useState(false);
   const [won, setWon] = useState(false);
   const [running, setRunning] = useState(false);
+  const [flash, setFlash] = useState(false);
 
   const dirRef = useRef<Point>({ x: 1, y: 0 });
   const snakeRef = useRef<Point[]>([
@@ -72,6 +73,8 @@ export function CyberSnake() {
     if (moved.x === foodRef.current.x && moved.y === foodRef.current.y) {
       setScore((s) => s + 10);
       foodRef.current = randomFood(nextSnake);
+      setFlash(true);
+      setTimeout(() => setFlash(false), 250);
     } else {
       nextSnake.pop();
     }
@@ -207,7 +210,13 @@ export function CyberSnake() {
           ref={canvasRef}
           width={SIZE}
           height={SIZE}
-          style={{ borderRadius: 10, border: '1.5px solid var(--gq-hairline)', maxWidth: '100%' }}
+          style={{
+            borderRadius: 10,
+            border: flash ? '2px solid var(--gq-orange)' : '1.5px solid var(--gq-hairline)',
+            boxShadow: flash ? '0 0 20px rgba(244, 62, 1, 0.5)' : 'none',
+            transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+            maxWidth: '100%',
+          }}
           aria-label="Cyber Snake game board"
         />
 
