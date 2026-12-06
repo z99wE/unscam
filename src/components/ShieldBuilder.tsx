@@ -9,6 +9,8 @@ export function ShieldBuilder() {
   const [index, setIndex] = useState(0);
   const [blocks, setBlocks] = useState(0);
   const [hearts, setHearts] = useState(MAX_HEARTS);
+  const [streak, setStreak] = useState(0);
+  const [score, setScore] = useState(0);
   const [lastGuess, setLastGuess] = useState<'scam' | 'safe' | null>(null);
   const [cracked, setCracked] = useState(false);
 
@@ -21,9 +23,13 @@ export function ShieldBuilder() {
     if (lastGuess !== null || isGameOver) return;
     setLastGuess(choice);
     if (choice === current.label) {
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
+      setScore((s) => s + 100 * nextStreak);
       setBlocks((b) => Math.min(TOTAL_BLOCKS, b + 1));
       setCracked(false);
     } else {
+      setStreak(0);
       setHearts((h) => Math.max(0, h - 1));
       setCracked(true);
     }
@@ -53,6 +59,12 @@ export function ShieldBuilder() {
           </div>
         </div>
         <div className="sb-stats" aria-live="polite">
+          <div className="sb-stat-pill">
+            SCORE: <strong>{score}</strong>
+          </div>
+          <div className="sb-stat-pill">
+            STREAK: <strong>{streak}x</strong>
+          </div>
           <div className="sb-stat-pill">
             BLOCKS: <strong>{blocks}/{TOTAL_BLOCKS}</strong>
           </div>

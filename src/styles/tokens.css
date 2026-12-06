@@ -524,9 +524,9 @@ body {
 }
 
 .sample-chip:hover {
-  background: var(--gq-charcoal);
-  color: var(--gq-on-dark);
-  border-color: var(--gq-charcoal);
+  background: var(--gq-orange);
+  color: #ffffff;
+  border-color: var(--gq-orange);
 }
 
 .scanner-footer {
@@ -847,7 +847,7 @@ body {
 
 .sb-shield-grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   padding: 18px;
   border-radius: var(--radius-md);
@@ -876,8 +876,20 @@ body {
 
 .sb-brick-filled {
   background: var(--gq-orange);
-  border-color: #ff7a4d;
-  transform: translateY(-2px);
+  border: 1.5px solid #ff7a4d;
+  box-shadow: 0 0 18px rgba(244, 62, 1, 0.4);
+  animation: sb-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sb-drop {
+  from {
+    opacity: 0.3;
+    transform: translateY(-16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .sb-stud {
