@@ -5,3 +5,4 @@ dist
 .wrangler
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+.tmp-browser/

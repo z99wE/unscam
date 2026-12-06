@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Scanner } from './components/Scanner';
+import { ProvenancePanel } from './components/ProvenancePanel';
+import type { ImageReport } from './components/OriginCheck';
+import { ModelDock } from './components/ModelDock';
+import { emptyProvider, mergeOpinion, runSecondOpinion, type LlmProviderConfig } from './lib/llm';
 import { VerdictPanel } from './components/VerdictPanel';
 import { SessionHistory, type HistoryEntry } from './components/SessionHistory';
 import { SharedVerdictCard } from './components/SharedVerdictCard';
@@ -14,7 +18,7 @@ import { patternCount } from './lib/patterns';
 import { ENGINE_VERSION } from './lib/forensics';
 import { verdictLabel } from './lib/format';
 import { readSharedVerdict, type SharedVerdict } from './lib/share';
-import type { ContentChannel, ScamAnalysisResult } from './types/scam';
+import type { ContentChannel, ScanMode, ScamAnalysisResult } from './types/scam';
 
 const MAX_HISTORY = 5;
 
@@ -40,12 +44,19 @@ export function App() {
 
   const [content, setContent] = useState('');
   const [channel, setChannel] = useState<ContentChannel>('auto');
-  const [useAi, setUseAi] = useState(true);
+  const [mode, setMode] = useState<ScanMode>('text');
+  // Intelligence is frozen on-edge (no external model dependency).
+  const [imageReport, setImageReport] = useState<ImageReport | null>(null);
+  const imagePreviewRef = useRef<string | null>(null);
 
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [viewing, setViewing] = useState<ScamAnalysisResult | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [llmConfig, setLlmConfig] = useState<LlmProviderConfig>(() => emptyProvider('openrouter'));
+  const [llmEnabled, setLlmEnabled] = useState(false);
+  const [llmBusy, setLlmBusy] = useState(false);
+  const [llmStatus, setLlmStatus] = useState<string | null>(null);
   const [shared, setShared] = useState<SharedVerdict | null>(() =>
     typeof window === 'undefined' ? null : readSharedVerdict(window.location.hash)
   );
@@ -92,14 +103,36 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const aiAvailable = health ? health.aiConfigured : !offline;
 
-  const aiReason = useMemo(() => {
-    if (offline) return 'Offline — the edge engine runs in your browser.';
-    if (!health) return 'Checking AI availability…';
-    if (!health.aiConfigured) return 'Edge verdict only — no API key configured.';
-    return `On · ${health.model}`;
-  }, [health, offline]);
+  const handleImageReport = useCallback((next: ImageReport) => {
+    if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
+    imagePreviewRef.current = next.previewUrl;
+    setImageReport(next);
+    setViewing(null);
+    setActiveId(null);
+    setShared(null);
+    clearShareHash();
+  }, []);
+
+  const handleImageReset = useCallback(() => {
+    if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
+    imagePreviewRef.current = null;
+    setImageReport(null);
+  }, []);
+
+  // Revoke the last object URL when the session ends; previews never outlive it.
+  useEffect(() => {
+    return () => {
+      if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
+    };
+  }, []);
+
+  // Move focus to the provenance report, mirroring the text verdict behaviour.
+  useEffect(() => {
+    if (!imageReport) return;
+    setAnnouncement(`Image provenance ready. ${imageReport.report.headline}.`);
+    document.getElementById('provenance-panel')?.focus();
+  }, [imageReport]);
 
   const handleScan = () => {
     const trimmed = content.trim();
@@ -108,8 +141,38 @@ export function App() {
     setShared(null);
     setViewing(null);
     setActiveId(null);
+    setLlmStatus(null);
     setLastScanned({ content: trimmed, channel });
-    void scan({ content: trimmed, channel, useAi: useAi && aiAvailable });
+    void scan({ content: trimmed, channel, useAi: false });
+  };
+
+  const handleByokRun = async () => {
+    const baseline = viewing ?? result;
+    if (!baseline) return;
+    const text = content.trim() || lastScanned.content;
+    if (!text) return;
+    setLlmBusy(true);
+    setLlmStatus('Contacting your model directly…');
+    try {
+      const out = await runSecondOpinion(llmConfig, baseline, text);
+      if (out.opinion) {
+        const merged = mergeOpinion(baseline, out.opinion, out.model, `${out.note} Redacted: ${out.redacted}.`);
+        setViewing(merged);
+        setLlmStatus(`${out.note} Redacted: ${out.redacted}.`);
+      } else {
+        setLlmStatus(out.note);
+      }
+    } catch (err) {
+      setLlmStatus(err instanceof Error ? err.message : 'Model request failed.');
+    } finally {
+      setLlmBusy(false);
+    }
+  };
+
+  const handleByokClear = () => {
+    setLlmConfig((c) => ({ ...c, apiKey: '' }));
+    setLlmEnabled(false);
+    setLlmStatus('Key cleared from memory.');
   };
 
   const handleClear = () => {
@@ -168,35 +231,54 @@ export function App() {
               />
             )}
 
-            <div className="scanner-column">
+              <div className="scanner-column">
               <Scanner
                 content={content}
                 channel={channel}
-                useAi={useAi}
-                aiAvailable={aiAvailable}
-                aiReason={aiReason}
+                mode={mode}
                 loading={status === 'loading'}
                 onContentChange={setContent}
                 onChannelChange={setChannel}
-                onUseAiChange={setUseAi}
+                onModeChange={setMode}
+                onImageReport={handleImageReport}
+                hasImageReport={imageReport !== null}
                 onSubmit={handleScan}
                 onClear={handleClear}
               />
-              <SessionHistory
-                entries={history}
-                activeId={activeId}
-                onSelect={handleSelectHistory}
-                onClear={handleClearHistory}
-              />
+              {mode === 'text' && (
+                <SessionHistory
+                  entries={history}
+                  activeId={activeId}
+                  onSelect={handleSelectHistory}
+                  onClear={handleClearHistory}
+                />
+              )}
+              {mode === 'text' && (
+                <ModelDock
+                  config={llmConfig}
+                  enabled={llmEnabled}
+                  busy={llmBusy}
+                  hasResult={Boolean(viewing ?? result)}
+                  status={llmStatus}
+                  onChange={setLlmConfig}
+                  onEnabledChange={setLlmEnabled}
+                  onRun={() => void handleByokRun()}
+                  onClear={handleByokClear}
+                />
+              )}
             </div>
 
-            <VerdictPanel
-              status={viewing ? 'ready' : status}
-              result={viewing ?? result}
-              notice={viewing ? null : notice}
-              content={content}
-              onReset={handleClear}
-            />
+            {mode === 'image' ? (
+              <ProvenancePanel report={imageReport} onReset={handleImageReset} />
+            ) : (
+              <VerdictPanel
+                status={viewing ? 'ready' : status}
+                result={viewing ?? result}
+                notice={viewing ? null : notice}
+                content={content}
+                onReset={handleClear}
+              />
+            )}
           </div>
         </section>
 

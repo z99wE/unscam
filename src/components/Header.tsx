@@ -1,5 +1,3 @@
-import { Shield } from 'lucide-react';
-
 interface HeaderProps {
   aiConfigured: boolean;
   offline: boolean;
@@ -19,7 +17,7 @@ export function Header({ aiConfigured, offline, engineVersion }: HeaderProps) {
       <div className="nav-inner">
         <a href="#top" className="brand" aria-label="unScam home">
           <span className="brand-badge" aria-hidden="true">
-            <Shield size={18} strokeWidth={2.5} />
+            uS
           </span>
           <span className="brand-word">unScam</span>
         </a>

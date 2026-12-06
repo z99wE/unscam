@@ -1,11 +1,10 @@
-import { Anchor, BadgeCheck, HandCoins, Timer } from 'lucide-react';
 import type { AttackPlaybook, KillChainStage } from '../types/scam';
 
-const STAGE_ICON: Record<KillChainStage, typeof Anchor> = {
-  hook: Anchor,
-  trust: BadgeCheck,
-  pressure: Timer,
-  extraction: HandCoins,
+const STAGE_NUM: Record<KillChainStage, string> = {
+  hook: '1',
+  trust: '2',
+  pressure: '3',
+  extraction: '4',
 };
 
 const STAGE_LABEL: Record<KillChainStage, string> = {
@@ -38,7 +37,6 @@ export function AttackPath({ playbook }: AttackPathProps) {
 
       <ol className="killchain" aria-label="Attack stages detected in this message">
         {playbook.stages.map((stage, index) => {
-          const Icon = STAGE_ICON[stage.id];
           const state = !stage.active ? 'dormant' : index === reachedIndex ? 'reached' : 'active';
           return (
             <li
@@ -47,7 +45,7 @@ export function AttackPath({ playbook }: AttackPathProps) {
               aria-current={index === reachedIndex ? 'step' : undefined}
             >
               <span className="killchain-node" aria-hidden="true">
-                <Icon size={16} />
+                {STAGE_NUM[stage.id]}
               </span>
               <span className="killchain-label">{STAGE_LABEL[stage.id]}</span>
               <span className="sr-only">

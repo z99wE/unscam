@@ -19,7 +19,7 @@ import {
 import { ALL_RULES, severityForWeight, type PatternRule } from './patterns';
 import { fingerprintAttack } from './playbook';
 
-export const ENGINE_VERSION = '2.1.0';
+export const ENGINE_VERSION = '2.2.0';
 
 /** Per-category ceilings keep one noisy category from saturating the score. */
 const CATEGORY_CAPS: Record<SignalCategory, number> = {
@@ -641,15 +641,25 @@ export function runEdgeForensics(
   const startedAt = Date.now();
   const text = content.trim();
 
+  /*
+   * Beat one — the quick screen. The distilled model scores the text and the
+   * link extractor parses every host, without running the full rule pack. It is
+   * fast enough to run on every keystroke (the browser uses it for the quiet
+   * pre-screen) and it decides whether the deeper read is worth doing.
+   */
+  const screenStartedAt = Date.now();
+  const model = classifyText(text);
   const urls = extractAndAnalyzeUrls(text);
+  const screenMs = Math.max(0, Date.now() - screenStartedAt);
 
+  // Beat two — the deep read: every deterministic rule, scoring, kill chain.
+  const deepStartedAt = Date.now();
   const signals = dedupeSignals([
     ...obfuscationSignals(text),
     ...urlSignals(urls),
     ...contentSignals(text),
   ]);
 
-  const model = classifyText(text);
   const rawScore = computeScore(signals);
 
   const lift = modelLift(model.modelScore, signals.length);
@@ -679,6 +689,8 @@ export function runEdgeForensics(
     return a.id.localeCompare(b.id);
   });
 
+  const deepMs = Math.max(0, Date.now() - deepStartedAt);
+
   return {
     verdict,
     riskScore,
@@ -696,6 +708,22 @@ export function runEdgeForensics(
     modelConfidence: model.confidence,
     modelVersion: model.modelVersion,
     playbook: playbook.tactics.length > 0 ? playbook : undefined,
+    stages: [
+      {
+        id: 'screen',
+        label: 'Quick screen',
+        ms: screenMs,
+        ran: true,
+        note: 'Distilled model and link structure',
+      },
+      {
+        id: 'forensics',
+        label: 'Deep read',
+        ms: deepMs,
+        ran: true,
+        note: 'Rule pack, scoring and kill chain',
+      },
+    ],
   };
 }
 

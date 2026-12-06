@@ -5,25 +5,16 @@ import { patternCount } from '../../src/lib/patterns';
 import { MODEL_INFO } from '../../src/lib/classifier';
 
 interface Env {
-  ADAPTION_API_KEY?: string;
-  ADAPTION_MODEL?: string;
-  AI_ENABLED?: string;
-  AI_RATE_LIMIT_PER_MINUTE?: string;
   RATE_LIMIT_PER_MINUTE?: string;
 }
 
-const FALLBACK_MODEL = 'deepseek-v4-flash';
-
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
-  const key = env.ADAPTION_API_KEY?.trim();
-  const aiEnabled = env.AI_ENABLED !== 'false' && Boolean(key && key !== 'pt_live_your_key_here');
-
   const payload: HealthResponse = {
     status: 'ok',
     service: 'unscam-edge',
     engineVersion: ENGINE_VERSION,
-    aiConfigured: aiEnabled,
-    model: env.ADAPTION_MODEL?.trim() || FALLBACK_MODEL,
+    aiConfigured: false,
+    model: `frozen-distilled-${MODEL_INFO.version}`,
     guardCount: brandCount(),
     patternCount: patternCount(),
     distilledModel: {

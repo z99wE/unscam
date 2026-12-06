@@ -65,12 +65,11 @@ describe('POST /api/analyze', () => {
     expect(result.body.error).toMatch(/too long/i);
   });
 
-  it('returns an edge-only result when useAi is false', async () => {
+  it('returns a frozen edge result for a risky message', async () => {
     const result = await invoke(
       post({
         content:
           'URGENT: Your Chase account has been suspended. Verify your identity within 24 hours at https://chase-verify-secure.xyz/login or face permanent lock.',
-        useAi: false,
       })
     );
     expect(result.status).toBe(200);
@@ -79,19 +78,35 @@ describe('POST /api/analyze', () => {
     expect(body.engine).toBe('edge-forensics');
     expect(body.verdict).toBe('scam');
     expect(body.riskScore).toBeGreaterThanOrEqual(65);
-    expect(body.aiNote).toMatch(/skipped/i);
     expect(body.latencyMs).toBeGreaterThan(0);
     expect(body.engineVersion).toBeTruthy();
     expect(Array.isArray(body.signals)).toBe(true);
+    expect(body.stages?.map((stage) => stage.id)).toEqual(['screen', 'forensics', 'explain']);
+    expect(body.stages?.every((stage) => stage.ran)).toBe(true);
+    expect(body.stages?.[2]?.note).toMatch(/frozen on-edge/i);
   });
 
-  it('degrades gracefully with no API key instead of failing', async () => {
-    const result = await invoke(post({ content: 'Your parcel is on hold, pay a redelivery fee.' }));
-    expect(result.status).toBe(200);
+  it('never calls an external model (independent frozen intelligence)', async () => {
+    const originalFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
 
-    const body = result.body as unknown as ScamAnalysisResult;
-    expect(body.engine).toBe('edge-forensics');
-    expect(body.aiNote).toMatch(/no API key/i);
+    try {
+      const result = await invoke(
+        post({ content: 'Your parcel is on hold, pay a redelivery fee at https://dhl-redelivery-fee.xyz/pay' }),
+        { ADAPTION_API_KEY: 'test-key', AI_ENABLED: 'true' }
+      );
+      expect(result.status).toBe(200);
+      const body = result.body as unknown as ScamAnalysisResult;
+      expect(body.engine).toBe('edge-forensics');
+      expect(body.verdict).not.toBe('safe');
+      expect(calls).toBe(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 
   it('ignores an invalid channel instead of failing', async () => {
@@ -127,7 +142,7 @@ describe('POST /api/analyze', () => {
         Origin: 'https://unscam.test',
         'Sec-Fetch-Site': 'same-origin',
       },
-      body: JSON.stringify({ content: 'hello', useAi: false }),
+      body: JSON.stringify({ content: 'hello' }),
     });
     expect((await invoke(request)).status).toBe(200);
   });
@@ -155,12 +170,13 @@ describe('POST /api/analyze', () => {
     expect((await call('198.51.100.8')).status).toBe(200);
   });
 
-  it('honours AI_ENABLED=false and says so plainly', async () => {
-    const result = await invoke(
-      post({ content: 'Your parcel is on hold. Pay the fee.' }),
-      { AI_ENABLED: 'false', ADAPTION_API_KEY: 'test-key' }
-    );
+  it('returns a clear frozen explanation stage for clean messages too', async () => {
+    const result = await invoke(post({ content: 'Hi, are we still on for lunch tomorrow at noon?' }));
     expect(result.status).toBe(200);
-    expect((result.body as unknown as ScamAnalysisResult).aiNote).toMatch(/disabled/i);
+    const body = result.body as unknown as ScamAnalysisResult;
+    expect(body.verdict).toBe('safe');
+    expect(body.stages?.[2]?.id).toBe('explain');
+    expect(body.stages?.[2]?.ran).toBe(true);
+    expect(body.stages?.[2]?.note).toMatch(/frozen/i);
   });
 });

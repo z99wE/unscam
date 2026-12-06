@@ -8,7 +8,7 @@
  * straight through.
  */
 
-const CACHE_NAME = 'unscam-shell-v2';
+const CACHE_NAME = 'unscam-shell-v3';
 const PRECACHE = [
   '/',
   '/favicon.svg',

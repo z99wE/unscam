@@ -1,4 +1,3 @@
-import { AlertTriangle, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import { verdictLabel } from '../lib/format';
 import type { SharedVerdict } from '../lib/share';
 
@@ -6,12 +5,6 @@ interface SharedVerdictCardProps {
   shared: SharedVerdict;
   onCheckOwn: () => void;
   onDismiss: () => void;
-}
-
-function Icon({ verdict }: { verdict: SharedVerdict['verdict'] }) {
-  if (verdict === 'scam') return <ShieldAlert size={22} aria-hidden="true" />;
-  if (verdict === 'suspicious') return <AlertTriangle size={22} aria-hidden="true" />;
-  return <ShieldCheck size={22} aria-hidden="true" />;
 }
 
 /**
@@ -24,9 +17,6 @@ export function SharedVerdictCard({ shared, onCheckOwn, onDismiss }: SharedVerdi
       className={`shared-card shared-${shared.verdict}`}
       aria-labelledby="shared-title"
     >
-      <div className="shared-icon">
-        <Icon verdict={shared.verdict} />
-      </div>
       <div className="shared-body">
         <p className="shared-kicker" id="shared-title">
           A verdict shared with you
@@ -47,7 +37,6 @@ export function SharedVerdictCard({ shared, onCheckOwn, onDismiss }: SharedVerdi
         </p>
         <div className="shared-actions">
           <button type="button" className="btn-primary" onClick={onCheckOwn}>
-            <Sparkles size={16} aria-hidden="true" />
             Check my own message
           </button>
           <button type="button" className="btn-ghost" onClick={onDismiss}>

@@ -1,4 +1,3 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
 import { MODEL_INFO } from '../lib/classifier';
 
 interface HeroProps {
@@ -18,18 +17,17 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             Stop a scam before it costs you.
           </h1>
           <p className="hero-subtitle">
-            Paste the message, email, offer, or link you are unsure about. unScam reads it the way
-            a fraud analyst would — the link structure, the sender’s tricks, the language scammers
-            reuse — then tells you exactly what to do next.
+            Paste the message, email, offer or link you are unsure about — or drop in a screenshot
+            or photo. unScam reads the text the way a fraud analyst would, and reads an image’s own
+            provenance, then tells you exactly what to do next. Neither leaves your browser unless
+            you ask for an AI explanation.
           </p>
           <div className="hero-actions">
             <a href="#scanner" className="btn-primary">
-              <Sparkles size={18} aria-hidden="true" />
               Check a message
             </a>
             <a href="#how-it-works" className="btn-secondary">
               How it works
-              <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -42,23 +40,24 @@ export function Hero({ guardCount, patternCount }: HeroProps) {
             </div>
             <div className="telemetry-stat">
               <div className="telemetry-value">0</div>
-              <div className="telemetry-label">Messages stored on a server</div>
+              <div className="telemetry-label">Messages or images stored</div>
             </div>
             <div className="telemetry-stat">
-              <div className="telemetry-value">{guardCount + patternCount}</div>
-              <div className="telemetry-label">Impersonation and fraud rules</div>
+              <div className="telemetry-value">0</div>
+              <div className="telemetry-label">Image pixels uploaded</div>
             </div>
             <div className="telemetry-stat">
               <div className="telemetry-value">{accuracy}</div>
-              <div className="telemetry-label">
-                Distilled model, held-out accuracy
-              </div>
+              <div className="telemetry-label">Distilled model, held-out accuracy</div>
             </div>
           </div>
           <p className="telemetry-footnote">
             A {MODEL_INFO.parameters.toLocaleString()}-parameter model trained on{' '}
-            {MODEL_INFO.examples} labelled examples ships with the app and scores every check
-            locally. No per-check AI bill, and nothing is written to a database.
+            {MODEL_INFO.examples} labelled examples ships with the app, alongside{' '}
+            {guardCount + patternCount} auditable impersonation and fraud rules. It carries extra
+            depth for India digital-payment, UPI, KYC and bank-impersonation scams. No per-check AI
+            bill, and nothing is written to a database. Image provenance is read in this tab — the
+            pixels never move.
           </p>
         </aside>
       </div>

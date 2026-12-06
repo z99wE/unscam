@@ -16,17 +16,17 @@ teacher adds a plain-English explanation and is never needed at runtime.
 
 ## Current status
 
-- `npm test` — **116/116 passing** across 11 files (domain, brands, forensics, redact, ai, handler,
-  classifier integrity/quality, playbook, share, SSR accessibility, WCAG contrast).
+- `npm test` — **136/136 passing** across 12 files (domain, brands, forensics, redact, ai, handler,
+  classifier integrity/quality, playbook, share, provenance, SSR accessibility, WCAG contrast).
 - `npm run build` — clean `tsc -b` under strict TypeScript (`noUncheckedIndexedAccess`,
   `noUnusedLocals`, `noUnusedParameters`) and a clean Vite production build.
-- Engine `2.1.0`, 28 brand guards, 29 pattern rules, 4,096-bucket distilled model.
+- Engine `2.2.0`, 28 brand guards, 29 pattern rules, 4,096-bucket distilled model.
 - Model: 183 examples (87 scam / 96 legitimate), holdout accuracy **0.9444**, precision/recall/F1
   **0.9231**, 31,463-byte JSON, SHA-256 `bb902698…`; integrity is asserted in tests.
 - Lighthouse on the built app: **100 accessibility / 100 best practices / 100 SEO**.
 - Offline shell verified with the dev server stopped: the app mounts from `unscam-shell-v2` and a
   scan falls back to the in-browser engine with a visible "analysed locally" notice.
-- No git remote; the work is committed locally (`9ef0928`) and deployed from that tree.
+- No git remote; the work is committed locally (`9ef0928` + follow-ups) and deployed from that tree.
 - `gh` is authenticated as `z99wE` with `repo` + `workflow` scopes, so no re-auth is needed.
 
 ## Architecture
@@ -76,17 +76,19 @@ flowchart LR
   credential passes; `describeRedactions`.
 - `src/lib/forensics.ts` — URL extraction, obfuscation signals, URL signals, content rules,
   category-capped scoring, model blend, `resolveVerdict`, confidence, scam type, summary, steps,
-  playbook attachment. `ENGINE_VERSION = '2.1.0'`.
+  playbook attachment, staged check trace. `ENGINE_VERSION = '2.2.0'`.
 - `src/lib/ai.ts` — `sanitizeEnrichment`, `mergeAnalysis` (never downgrades), `buildPrompt`.
 - `src/lib/format.ts` — labels, engine label, plain-text report, relative time.
 - `src/hooks/useScan.ts` — API call, response validation, visible local fallback.
 - `src/hooks/useHealth.ts` — reports AI/model configuration; never gates scanning.
-- `src/components/` — Header, Hero, Scanner (fieldset/legend radios, 44px targets), VerdictPanel
-  (aria-live, focus target, model chip, share), AttackPath, SessionHistory, SharedVerdictCard,
-  HowItWorks, Footer.
+- `src/components/` — Header, Hero, Scanner (mode switch, fieldset/legend radios, 44px targets),
+  VerdictPanel (aria-live, focus target, model chip, share, check trace), AttackPath,
+  OriginCheck/OriginReport/ProvenancePanel (local image provenance, no upload), SessionHistory,
+  SharedVerdictCard, HowItWorks, Footer.
 - `src/styles/tokens.css` + `src/styles/app.css` — all styling in CSS, no inline styles.
 - `functions/api/analyze.ts` — method/body/size/origin guards, per-isolate token buckets, edge
-  analysis, optional redacted AI call, validated merge; never 500s on model failure.
+  analysis, staged cost gate (paid explanation only for non-clean suspicious results when enabled),
+  optional redacted AI call, validated merge; never 500s on model failure.
 - `functions/api/health.ts` — engine version, counts, distilled-model metadata, AI configuration.
 - `scripts/train-model.mjs` — dependency-free reproducible trainer; writes both model copies and
   fails below 0.90 holdout accuracy. Also `npm run train`.
@@ -99,7 +101,7 @@ flowchart LR
   frame denial, no-cache for `/sw.js`.
 - `public/manifest.webmanifest`, `public/sw.js`, `public/icon-*.png` — installable offline PWA.
   The worker is registered only in production builds (`import.meta.env.PROD`), so Vite dev/HMR is
-  never shadowed; cache `unscam-shell-v2` precaches individually so one bad URL cannot discard the
+  never shadowed; cache `unscam-shell-v3` precaches individually so one bad URL cannot discard the
   shell, and API responses are never cached.
 - `public/robots.txt` — allow crawl, disallow `/api/`; production shell is served for unknown paths.
 - `src/vite-env.d.ts` — Vite client types for `import.meta.env.PROD`.
@@ -142,6 +144,21 @@ npm run distill -- --input file.jsonl --limit 50            # teacher labels off
 npx wrangler pages dev dist --port 8788                     # local Functions for /api/*
 npx wrangler pages deploy dist --project-name=unscam --branch=main
 ```
+
+## New close-but-distinct features (2026-12-06)
+
+- **Escalation-only explanation gate + visible check receipt.** Inspired by the "screen cheap, escalate
+  only when suspicious" pattern, but not named or implemented as any competitor feature. Every check
+  runs the cheap on-device/edge screen (distilled model + link structure) and the deep rule read; the
+  paid language-model explanation runs only for non-clean results, when AI is configured, and within
+  rate limits. The UI shows a "How this was checked" receipt (ran/skipped, ms, reason) so the cost
+  decision is auditable.
+- **Local image provenance check.** Inspired by image/screenshot scam checking, but deliberately not a
+  pixel "deepfake detector" and not named after any competitor feature. A new "Image or screenshot"
+  mode reads the file's own evidence in the browser (EXIF camera tags, editor software, generator
+  signatures, C2PA/IPTC synthetic-media markers, dimension heuristics). No image bytes or pixels are
+  uploaded; no model call; no new dependency. The report states confidence and limits (stripped/forged
+  metadata is not proof either way).
 
 ## Pending user actions
 

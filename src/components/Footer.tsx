@@ -1,18 +1,17 @@
-import { Shield } from 'lucide-react';
-
 export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
           <span className="brand-badge" aria-hidden="true">
-            <Shield size={16} strokeWidth={2.5} />
+            uS
           </span>
-          <span>unScam</span>
+          <span className="brand-word">unScam</span>
         </div>
         <p className="footer-line">
-          An AI scam shield for phishing texts, fake offers, fraudulent sites and social
-          engineering. Runs on Cloudflare Pages, edge-first.
+          An AI scam shield for phishing texts, fake offers, fraudulent sites, social engineering
+          and suspicious images. Text is scored at the edge; images are read in your browser.
+          Runs on Cloudflare Pages.
         </p>
         <p className="footer-fineprint">
           If you have already sent money, call your bank immediately, then report it at{' '}

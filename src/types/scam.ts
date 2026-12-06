@@ -6,6 +6,9 @@
 
 export type ContentChannel = 'auto' | 'sms' | 'email' | 'url' | 'offer';
 
+/** Text and image are deliberately separate pipelines; images never hit the API. */
+export type ScanMode = 'text' | 'image';
+
 export type RiskVerdict = 'safe' | 'suspicious' | 'scam';
 
 export type SignalSeverity = 'low' | 'medium' | 'high' | 'critical';
@@ -102,6 +105,22 @@ export interface AttackPlaybook {
 }
 
 /* ------------------------------------------------------------------------- */
+/* Staged analysis                                                           */
+/* ------------------------------------------------------------------------- */
+
+export type AnalysisStageId = 'screen' | 'forensics' | 'explain';
+
+export interface AnalysisStage {
+  id: AnalysisStageId;
+  label: string;
+  /** Wall-clock time spent in this stage, in milliseconds (0 when skipped). */
+  ms: number;
+  /** False when a later, costlier stage was deliberately skipped. */
+  ran: boolean;
+  note: string;
+}
+
+/* ------------------------------------------------------------------------- */
 /* Result                                                                    */
 /* ------------------------------------------------------------------------- */
 
@@ -128,6 +147,8 @@ export interface ScamAnalysisResult {
   modelVersion?: string;
   /** Deterministic description of the con's structure, when one was found. */
   playbook?: AttackPlaybook;
+  /** What actually ran, in order — quick screen, deep read, explanation. */
+  stages?: AnalysisStage[];
 }
 
 export interface AnalyzeRequest {

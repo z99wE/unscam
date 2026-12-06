@@ -1,14 +1,6 @@
 import { useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardCopy,
-  Info,
-  RefreshCw,
-  Share2,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
+
+import { AnalysisTrace } from './AnalysisTrace';
 import { AttackPath } from './AttackPath';
 import {
   buildReport,
@@ -30,11 +22,6 @@ interface VerdictPanelProps {
 
 type FeedbackKind = 'report' | 'reply' | 'share' | 'failed';
 
-function VerdictIcon({ verdict }: { verdict: ScamAnalysisResult['verdict'] }) {
-  if (verdict === 'scam') return <ShieldAlert size={30} aria-hidden="true" />;
-  if (verdict === 'suspicious') return <AlertTriangle size={30} aria-hidden="true" />;
-  return <ShieldCheck size={30} aria-hidden="true" />;
-}
 
 export function VerdictPanel({ status, result, notice, content, onReset }: VerdictPanelProps) {
   const [feedback, setFeedback] = useState<FeedbackKind | null>(null);
@@ -104,25 +91,16 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
         <h2 className="card-heading">Your verdict appears here</h2>
         <p className="card-sub">Every check gives you three things:</p>
         <ul className="empty-list">
-          <li>
-            <CheckCircle2 size={17} aria-hidden="true" />
-            A risk score from 0 to 100, with the reasoning behind it.
-          </li>
-          <li>
-            <CheckCircle2 size={17} aria-hidden="true" />
-            Each red flag explained in plain language, with the exact evidence.
-          </li>
-          <li>
-            <CheckCircle2 size={17} aria-hidden="true" />
-            Concrete next steps and a safe reply you can send instead of engaging.
-          </li>
+          <li>A risk score from 0 to 100, with the reasoning behind it.</li>
+          <li>Each red flag explained in plain language, with the exact evidence.</li>
+          <li>Concrete next steps and a safe reply you can send instead of engaging.</li>
         </ul>
         <div className="callout-neutral">
-          <Info size={16} aria-hidden="true" />
-          <span>
+          <p className="callout-label">Note</p>
+          <p>
             unScam is a second opinion, not a guarantee. If money is already gone, contact your bank
             first — transfers are far easier to stop in the first hours.
-          </span>
+          </p>
         </div>
       </section>
     );
@@ -137,7 +115,6 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
     >
       <div className={`verdict-banner verdict-${result.verdict}`}>
         <div className="verdict-lead">
-          <VerdictIcon verdict={result.verdict} />
           <div>
             <p className="verdict-label">{verdictLabel(result.verdict)}</p>
             <p className="verdict-type">{result.scamType}</p>
@@ -175,10 +152,12 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
         <span className="meta-chip meta-chip-muted">v{result.engineVersion}</span>
       </div>
 
+      {result.stages && <AnalysisTrace stages={result.stages} />}
+
       {notice && (
         <div className="callout-warn">
-          <Info size={16} aria-hidden="true" />
-          <span>{notice}</span>
+          <p className="callout-label">Notice</p>
+          <p>{notice}</p>
         </div>
       )}
       {result.aiNote && !notice && <p className="ai-note">{result.aiNote}</p>}
@@ -261,7 +240,6 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
               className="btn-inline"
               onClick={() => copyText('reply', result.safeReplyDraft ?? '')}
             >
-              <ClipboardCopy size={14} aria-hidden="true" />
               {feedback === 'reply' ? 'Copied' : 'Copy'}
             </button>
           </div>
@@ -270,20 +248,26 @@ export function VerdictPanel({ status, result, notice, content, onReset }: Verdi
       )}
 
       <div className="result-actions">
+        <button type="button" className="btn-primary" onClick={share}>
+          {feedback === 'share' ? 'Link copied' : 'Share verdict'}
+        </button>
         <button
           type="button"
-          className="btn-secondary-dark"
+          className="btn-secondary"
           onClick={() => copyText('report', buildReport(result, content))}
         >
-          <ClipboardCopy size={16} aria-hidden="true" />
           {feedback === 'report' ? 'Report copied' : 'Copy full report'}
         </button>
-        <button type="button" className="btn-secondary" onClick={share}>
-          <Share2 size={16} aria-hidden="true" />
-          {feedback === 'share' ? 'Link ready' : 'Share verdict'}
-        </button>
+        {result.safeReplyDraft && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => copyText('reply', result.safeReplyDraft ?? '')}
+          >
+            {feedback === 'reply' ? 'Reply copied' : 'Copy safe reply'}
+          </button>
+        )}
         <button type="button" className="btn-ghost" onClick={onReset}>
-          <RefreshCw size={16} aria-hidden="true" />
           Check another
         </button>
       </div>

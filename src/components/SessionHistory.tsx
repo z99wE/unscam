@@ -1,4 +1,3 @@
-import { History } from 'lucide-react';
 import { relativeTime, verdictShort } from '../lib/format';
 import type { ContentChannel, RiskVerdict, ScamAnalysisResult } from '../types/scam';
 
@@ -28,7 +27,6 @@ export function SessionHistory({ entries, activeId, onSelect, onClear }: Session
     <section className="session-history" aria-labelledby="history-heading">
       <div className="session-history-head">
         <h2 id="history-heading" className="history-heading">
-          <History size={15} aria-hidden="true" />
           This session
         </h2>
         <button type="button" className="link-button" onClick={onClear}>

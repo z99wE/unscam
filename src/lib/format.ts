@@ -47,6 +47,14 @@ export function buildReport(result: ScamAnalysisResult, original: string): strin
     '',
   ];
 
+  if (result.stages && result.stages.length > 0) {
+    lines.push('How this was checked');
+    for (const stage of result.stages) {
+      lines.push(`- ${stage.label}: ${stage.ran ? `${stage.ms} ms` : 'skipped'} — ${stage.note}`);
+    }
+    lines.push('');
+  }
+
   if (result.signals.length > 0) {
     lines.push('Red flags');
     for (const signal of result.signals) {

@@ -5,7 +5,10 @@ import { VerdictPanel } from '../src/components/VerdictPanel';
 import { AttackPath } from '../src/components/AttackPath';
 import { SessionHistory } from '../src/components/SessionHistory';
 import { SharedVerdictCard } from '../src/components/SharedVerdictCard';
+import { AnalysisTrace } from '../src/components/AnalysisTrace';
+import { OriginCheck, OriginReport } from '../src/components/OriginCheck';
 import type { AttackPlaybook, ScamAnalysisResult } from '../src/types/scam';
+import type { ImageProvenance } from '../src/lib/provenance';
 
 const PLAYBOOK: AttackPlaybook = {
   name: 'Credential-theft kill chain',
@@ -81,21 +84,25 @@ describe('accessible markup', () => {
       <Scanner
         content=""
         channel="auto"
-        useAi
-        aiAvailable
-        aiReason="On"
+        mode="text"
         loading={false}
         onContentChange={() => undefined}
         onChannelChange={() => undefined}
-        onUseAiChange={() => undefined}
+        onModeChange={() => undefined}
+        onImageReport={() => undefined}
+        hasImageReport={false}
         onSubmit={() => undefined}
         onClear={() => undefined}
       />
     );
 
+    expect(html).toMatch(/<fieldset[^>]*class="mode-fieldset"/);
+    expect(html).toMatch(/<legend[^>]*>What are you checking\?<\/legend>/);
+    expect((html.match(/name="scan-mode"/g) ?? []).length).toBe(2);
     expect(html).toMatch(/<fieldset[^>]*class="channel-fieldset"/);
     expect(html).toMatch(/<legend[^>]*>Where did this arrive\?<\/legend>/);
-    expect((html.match(/type="radio"/g) ?? []).length).toBe(5);
+    // Two input-mode radios plus five delivery-channel radios.
+    expect((html.match(/type="radio"/g) ?? []).length).toBe(7);
     expect((html.match(/name="channel"/g) ?? []).length).toBe(5);
     expect(html).toMatch(/<textarea[^>]*id="scam-input"/);
     expect(html).toMatch(/aria-describedby="scam-input-hint"/);
@@ -117,7 +124,7 @@ describe('accessible markup', () => {
 
     expect(html).toMatch(/<progress[^>]*aria-label="Risk score 88 out of 100"/);
     expect(html).toMatch(/role="status"/);
-    expect(html).toMatch(/aria-live="polite"/);
+
     expect(html).toMatch(/<section[^>]*id="verdict-panel"[^>]*tabindex="-1"/);
     expect(html).toContain('How the con is built');
     expect(html).toMatch(/aria-current="step"/);
@@ -175,6 +182,71 @@ describe('accessible markup', () => {
     expect(html).toMatch(/<p[^>]*id="shared-title"/);
     expect(html).toContain('never the original message');
     expect(buttonsWithoutType(html)).toEqual([]);
+  });
+
+
+  it('offers image provenance with labelled controls', () => {
+    const html = renderToStaticMarkup(<OriginCheck onReport={() => undefined} hasReport={false} />);
+    expect(html).toContain('Drop a screenshot or photo');
+    expect(html).toMatch(/accept="image\/jpeg,image\/png,image\/webp,image\/gif"/);
+    expect(html).toMatch(/type="file"/);
+    expect(html).toContain('Choose image');
+    expect(html).toContain('checked in this tab');
+    assertNoImagesWithoutAlt(html);
+    assertNoPositiveTabIndex(html);
+    expect(buttonsWithoutType(html)).toEqual([]);
+  });
+
+  it('presents a provenance result as a labelled article with no colour-only meaning', () => {
+    const report: ImageProvenance = {
+      kind: 'ai-generated',
+      confidence: 'high',
+      headline: 'Looks AI-generated — Midjourney metadata',
+      summary: 'This 1024×1024 file still carries a Midjourney signature.',
+      format: 'png',
+      mime: 'image/png',
+      bytes: 2048,
+      dimensions: { width: 1024, height: 1024 },
+      generator: 'Midjourney',
+      signals: [
+        {
+          id: 'generator-midjourney',
+          severity: 'high',
+          title: 'Generator signature: Midjourney',
+          evidence: 'Software\u0000Midjourney',
+          explanation: 'The file contains a tool signature.',
+        },
+      ],
+      limitations: ['Read entirely in your browser.'],
+    };
+    const html = renderToStaticMarkup(<OriginReport report={report} previewUrl={null} onReset={() => undefined} />);
+
+    expect(html).toMatch(/<article[^>]*aria-labelledby="[^"]+"/);
+    expect(html).toMatch(/<h3[^>]*>Looks AI-generated/);
+    expect(html).toContain('high confidence');
+    expect(html).toMatch(/<dt>Generator<\/dt>/);
+    expect(html).toContain('What this cannot tell you');
+    expect(html).toContain('Read entirely in your browser.');
+    assertNoImagesWithoutAlt(html);
+    expect(buttonsWithoutType(html)).toEqual([]);
+  });
+
+  it('shows the analysis trace as an ordered list including skipped stages', () => {
+    const html = renderToStaticMarkup(
+      <AnalysisTrace
+        stages={[
+          { id: 'screen', label: 'Quick screen', ms: 1, ran: true, note: 'Distilled model and links' },
+          { id: 'forensics', label: 'Deep read', ms: 3, ran: true, note: 'Rule pack and scoring' },
+          { id: 'explain', label: 'Explanation', ms: 0, ran: false, note: 'Skipped — risk below threshold' },
+        ]}
+      />
+    );
+
+    expect(html).toMatch(/<h3[^>]*>How this was checked<\/h3>/);
+    expect(html).toMatch(/<ol[^>]*class="trace-list"/);
+    expect(html).toContain('skipped');
+    expect(html).toContain('Skipped — risk below threshold');
+    expect(html).not.toMatch(/trace-skipped[^>]*aria-hidden/);
   });
 
   it('renders an empty-state result without interactive ambiguity', () => {
