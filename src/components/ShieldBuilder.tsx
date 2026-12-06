@@ -72,8 +72,13 @@ export function ShieldBuilder() {
           const filled = i < blocks;
           return (
             <div key={i} className={`sb-brick${filled ? ' sb-brick-filled' : ''}`}>
-              <span className="sb-stud" />
-              <span className="sb-stud" />
+              <div style={{ display: 'flex', justifyContent: 'space-evenly', width: '100%' }}>
+                <span className="sb-stud" />
+                <span className="sb-stud" />
+              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, opacity: filled ? 1 : 0.45, color: '#ffffff' }}>
+                {filled ? 'LOCKED' : `0${i + 1}`}
+              </span>
             </div>
           );
         })}

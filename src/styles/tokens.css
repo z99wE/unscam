@@ -862,14 +862,15 @@ body {
 }
 
 .sb-brick {
-  height: 46px;
+  height: 52px;
   border-radius: 6px;
   border: 1.5px dashed rgba(255, 255, 255, 0.22);
   background: #141418;
   display: flex;
-  justify-content: space-evenly;
-  align-items: flex-start;
-  padding-top: 6px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
