@@ -26,6 +26,7 @@ unScam is built for that moment. It checks suspicious content, explains the dang
 - **How the scam works:** A simple breakdown of the trick — hook, borrowed trust, pressure, and the action the scammer wants.
 - **Actionable guidance:** Every result ends with plain next steps: pause, verify, block, report, or proceed carefully.
 - **Pre-Scam Shield:** A quick decision checklist for live situations (OTP requests, UPI collect, digital arrest, remote-access install, job/task scams, disconnection threats).
+- **Play (Shield Builder):** A Lego-style game where users spot scam vs safe messages, build an 8-block shield, and learn the “why” and safe move after each round. Game cases are data-driven and updated from AutoScientist-augmented data.
 - **Screenshot/image check:** Reads image details in the browser to flag editing/generator traces; the image itself is not uploaded.
 - **Multilingual + India-aware:** Handles common global scams and India-specific patterns (UPI, KYC, Aadhaar/PAN, FASTag, courier, electricity, bank impersonation, digital arrest).
 - **Private by default:** No account, no saved message history, no message database. Shared result links do not include the original message.
@@ -37,16 +38,10 @@ unScam is built for that moment. It checks suspicious content, explains the dang
 
 - **Everyday users:** Check a bank text, delivery message, job offer, or “refund” before acting.
 - **Families and seniors:** Use the Pre-Scam Shield during a live call or panic message to slow down and verify.
+- **Students/job seekers:** Spot fake job offers, task scams, and fee traps.
 - **Digital payments:** Catch UPI collect/PIN traps, fake KYC links, and impersonated support messages.
 - **Workplaces and teams:** Give people a quick way to triage suspicious emails/messages and follow safe next steps.
-- **Community help:** Share a safe result card without exposing the original private message.
-
-## How unScam makes decisions
-
-1. **Reads the content:** The message, link, or screenshot details are inspected for scam signals.
-2. **Finds the trick:** It looks for phishing patterns, fake domains, impersonation, urgency, payment traps, and social-engineering tactics.
-3. **Explains the risk:** It shows why the content looks risky in plain language.
-4. **Guides the user:** It gives clear, practical next steps so the user can make a safer decision.
+- **Learning by doing:** Use Play mode to practice spotting scams in a safe environment.
 
 ## Full pipeline
 
@@ -54,18 +49,37 @@ unScam is built for that moment. It checks suspicious content, explains the dang
 
 ```mermaid
 flowchart TD
-    A["1. Kaggle + public datasets<br/>515k scam rows<br/>UCI SMS + HF phishing<br/>177k unique source library"] --> B["2. Best-candidate selection<br/>Hard cases: UPI/KYC, digital arrest,<br/>Hinglish, lookalike domains, threats"]
+    A["1. Kaggle + public datasets<br/>515k Kaggle scam rows<br/>UCI SMS + HF phishing<br/>177k unique source library"] --> B["2. Best-candidate selection<br/>Hard cases: UPI/KYC, digital arrest,<br/>Hinglish, lookalike domains, threats"]
     B --> C["3. OpenRouter decision layer (offline)<br/>Cheap decision model labels best candidates<br/>1,425 structured decisions"]
     B --> D["4. Adaption teacher (offline)<br/>Invent 205 + Improve 72 + Decisions 207<br/>Adversarial 137 (5s-gap batches)"]
     C --> E["5. Merge + clean training corpus"]
     D --> E
-    E --> F["6. Adaption AutoScientist (lab)<br/>Upload dataset + objective<br/>Train/evaluate, export best result"]
-    F --> G["7. Freeze small model (local CPU)<br/>npm run train<br/>Signed-hashed n-gram logreg"]
-    G --> H["8. Cloudflare Pages + Functions<br/>Frozen model + rules<br/>$0 per user, no LLM runtime"]
-    H --> I["User: verdict + score + evidence<br/>+ pre-scam shield + BYOK (own key)"]
-    H -. "iterate with new scam patterns" .-> B
-    F -. "distill/export decisions" .-> E
+    E --> F["6. Adaption AutoScientist (lab)<br/>Dataset adapted + AutoScientist SFT run<br/>Qwen/Qwen3.5-4B LoRA (succeeded)"]
+    F --> G["7. AutoScientist augmented dataset imported<br/>21,897 augmented rows parsed<br/>3,909 new unique rows merged"]
+    G --> H["8. Freeze small model (local CPU)<br/>npm run train<br/>28,372 balanced rows<br/>holdout acc 0.9082 / F1 0.9104"]
+    H --> I["9. Cloudflare Pages + Functions<br/>Frozen model + rules<br/>$0 per user, no LLM runtime"]
+    I --> J["User: verdict + score + evidence<br/>+ pre-scam shield + Play/Shield Builder"]
+    J -. "new scam patterns / feedback" .-> B
+    F -. "distill/export decisions + game cases" .-> E
 ```
+
+## How unScam makes decisions
+
+1. **Reads the content:** The message, link, or screenshot details are inspected for scam signals.
+2. **Finds the trick:** It looks for phishing patterns, fake domains, impersonation, urgency, payment traps, and social-engineering tactics.
+3. **Explains the risk:** It shows why the content looks risky in plain language.
+4. **Guides the user:** It gives clear, practical next steps so the user can make a safer decision.
+5. **Teaches the pattern:** Play mode turns real scam patterns into a quick Shield Builder game.
+
+## AutoScientist / Adaption artifacts in this repo
+
+- `training/autoscientist/` — AutoScientist-ready dataset/objective.
+- `training/autoscientist_augmented.jsonl` — balanced rows imported from AutoScientist augmented export.
+- `src/data/shieldBuilderCases.autoscientist.json` — 60 game cases generated from AutoScientist-augmented data.
+- `src/data/shieldBuilderCases.ts` — data loader (easy swap point for future AutoScientist exports).
+- `scripts/import_autoscientist_augmented.py` — converts Adaption augmented export into training + game data.
+- `scripts/run_autoscientist_teacher.py` — optional GPU script to run the AutoScientist LoRA adapter offline for more labels.
+- `training/artifacts/model-manifest.json` — includes AutoScientist run metadata (run id, model, win rate, imported rows).
 
 ## Technical implementation
 
@@ -84,7 +98,7 @@ flowchart TD
 - **Model manifest:** [`training/artifacts/model-manifest.json`](training/artifacts/model-manifest.json)
 - **Holdout metrics:** [`training/artifacts/holdout-metrics.json`](training/artifacts/holdout-metrics.json)
 - **Training corpus:** [`training/corpus.jsonl`](training/corpus.jsonl)
-- **Source library (177k rows):** [`training/corpus.source-100k.jsonl`](training/corpus.source-100k.jsonl)
+- **AutoScientist augmented import:** [`training/autoscientist_augmented.jsonl`](training/autoscientist_augmented.jsonl)
 - **AutoScientist dataset/objective:** [`training/autoscientist/`](training/autoscientist/)
 - **Architecture notes:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - **Project context:** [`CONTEXT.md`](CONTEXT.md)
