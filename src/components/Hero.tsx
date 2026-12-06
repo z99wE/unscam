@@ -5,61 +5,105 @@ interface HeroProps {
   patternCount: number;
 }
 
+const TRAILS = [
+  { label: 'UPI collect trap', angle: -18, len: 220 },
+  { label: 'Fake KYC link', angle: 18, len: 280 },
+  { label: 'Digital arrest threat', angle: 52, len: 200 },
+  { label: 'OTP theft', angle: 86, len: 250 },
+  { label: 'Lookalike domain', angle: 120, len: 180 },
+  { label: 'Courier fee scam', angle: 152, len: 240 },
+];
+
 export function Hero({ guardCount, patternCount }: HeroProps) {
   const accuracy = `${(MODEL_INFO.holdoutAccuracy * 100).toFixed(1)}%`;
 
   return (
-    <section className="hero-canvas" aria-labelledby="hero-title">
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <p className="hero-eyebrow">AI Scam Shield</p>
-          <h1 id="hero-title" className="hero-title">
-            Stop a scam before it costs you.
-          </h1>
-          <p className="hero-subtitle">
-            Paste the message, email, offer or link you are unsure about — or drop in a screenshot
-            or photo. unScam reads text, links and image provenance like a fraud analyst, in
-            multiple languages, and tells you exactly what to do next. It also helps before the
-            scam lands: use the pre-scam shield to decide what to do in the moment.
+    <section className="hero-canvas hero-v2" aria-labelledby="hero-title">
+      <div className="hero-inner hero-v2-inner">
+        <div className="hero-copy hero-v2-copy">
+          <p className="hero-eyebrow hero-reveal" style={{ animationDelay: '40ms' }}>
+            AI Scam Shield
           </p>
-          <div className="hero-actions">
+          <h1 id="hero-title" className="hero-title hero-v2-title hero-reveal" style={{ animationDelay: '100ms' }}>
+            Stop a scam
+            <span className="hero-title-accent">before it costs you.</span>
+          </h1>
+          <h2 className="hero-kicker hero-reveal" style={{ animationDelay: '160ms' }}>
+            Check a message, link, or screenshot in milliseconds.
+          </h2>
+          <p className="hero-subtitle hero-v2-subtitle hero-reveal" style={{ animationDelay: '220ms' }}>
+            unScam reads the text like a fraud analyst, flags the manipulation pattern, and tells
+            you what to do next. Frozen on Cloudflare for $0 per check. Nothing is stored.
+          </p>
+          <div className="hero-actions hero-reveal" style={{ animationDelay: '280ms' }}>
             <a href="#scanner" className="btn-primary">
               Check a message
             </a>
             <a href="#how-it-works" className="btn-secondary">
-              How it works
+              See how it works
             </a>
+          </div>
+          <div className="hero-proof hero-reveal" style={{ animationDelay: '340ms' }}>
+            <span>{accuracy} holdout accuracy</span>
+            <span className="hero-proof-dot" aria-hidden="true" />
+            <span>{guardCount + patternCount} fraud rules</span>
+            <span className="hero-proof-dot" aria-hidden="true" />
+            <span>Multilingual + India scams</span>
           </div>
         </div>
 
-        <aside className="hero-telemetry" aria-label="How unScam protects you">
-          <div className="telemetry-grid">
-            <div className="telemetry-stat">
-              <div className="telemetry-value">&lt; 5 ms</div>
-              <div className="telemetry-label">Deterministic edge check</div>
+        <div className="hero-visual hero-reveal" style={{ animationDelay: '180ms' }} aria-hidden="true">
+          <div className="scan-dial">
+            <div className="scan-dial-glow" />
+            <div className="scan-dial-ring scan-dial-ring-outer" />
+            <div className="scan-dial-ring scan-dial-ring-mid" />
+            <div className="scan-dial-ring scan-dial-ring-inner" />
+            <div className="scan-dial-core">
+              <div className="scan-dial-core-label">RISK SCAN</div>
+              <div className="scan-dial-core-value">LIVE</div>
+              <div className="scan-dial-core-sub">frozen edge model</div>
             </div>
-            <div className="telemetry-stat">
-              <div className="telemetry-value">0</div>
-              <div className="telemetry-label">Messages or images stored</div>
-            </div>
-            <div className="telemetry-stat">
-              <div className="telemetry-value">0</div>
-              <div className="telemetry-label">Image pixels uploaded</div>
-            </div>
-            <div className="telemetry-stat">
-              <div className="telemetry-value">{accuracy}</div>
-              <div className="telemetry-label">Distilled model, held-out accuracy</div>
+            <div className="scan-sweep" />
+            {TRAILS.map((t) => (
+              <div
+                key={t.label}
+                className="scan-trail"
+                style={{ transform: `rotate(${t.angle}deg)` }}
+              >
+                <span className="scan-trail-line" style={{ width: `${t.len}px` }} />
+                <span className="scan-trail-dot" />
+                <span className="scan-trail-label">{t.label}</span>
+              </div>
+            ))}
+            <div className="scan-ticks">
+              {Array.from({ length: 24 }).map((_, i) => (
+                <span key={i} className="scan-tick" style={{ transform: `rotate(${i * 15}deg)` }} />
+              ))}
             </div>
           </div>
-          <p className="telemetry-footnote">
-            A {MODEL_INFO.parameters.toLocaleString()}-parameter model trained on{' '}
-            {MODEL_INFO.examples} labelled examples ships with the app, alongside{' '}
-            {guardCount + patternCount} auditable impersonation and fraud rules. It carries extra
-            depth for India digital-payment, UPI, KYC and bank-impersonation scams. No per-check AI
-            bill, and nothing is written to a database. Image provenance is read in this tab — the
-            pixels never move.
+          <p className="scan-caption">
+            Signals caught before the click.
           </p>
-        </aside>
+        </div>
+      </div>
+
+      <div className="hero-bottom hero-reveal" style={{ animationDelay: '420ms' }}>
+        <div className="hero-bottom-stat">
+          <span className="hero-bottom-value">&lt; 5 ms</span>
+          <span className="hero-bottom-label">Edge verdict</span>
+        </div>
+        <div className="hero-bottom-stat">
+          <span className="hero-bottom-value">0</span>
+          <span className="hero-bottom-label">Messages stored</span>
+        </div>
+        <div className="hero-bottom-stat">
+          <span className="hero-bottom-value">$0</span>
+          <span className="hero-bottom-label">Per check</span>
+        </div>
+        <div className="hero-bottom-stat">
+          <span className="hero-bottom-value">{MODEL_INFO.parameters.toLocaleString()}</span>
+          <span className="hero-bottom-label">Model parameters</span>
+        </div>
       </div>
     </section>
   );
