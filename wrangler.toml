@@ -1,0 +1,7 @@
+name = "unscam"
+compatibility_date = "2025-05-01"
+pages_build_output_dir = "dist"
+
+[vars]
+ADAPTION_API_BASE = "https://api.prod.adaptionlabs.ai/api/v1"
+ADAPTION_MODEL = "deepseek-v4-flash"
