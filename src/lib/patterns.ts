@@ -206,7 +206,7 @@ export const FINANCIAL_RULES: PatternRule[] = [
   ),
   rule(
     'guaranteed-return',
-    /\b(?:guaranteed\s+(?:returns?|profit|income)|risk[- ]?free\s+(?:investment|returns?)|double\s+your\s+(?:money|crypto|investment)|(?:10|20|50|100)x\s+returns?)\b/i,
+    /\b(?:guaranteed\s+(?:returns?|profit|income)|risk[- ]?free\s+(?:investment|returns?)|double\s+your\s+(?:money|crypto|investment)|(?:10|20|50|100)x\s+returns?|get\s+rich\s+quick|make\s+money\s+fast|easy\s+money)\b/i,
     'Unrealistic financial return',
     'financial',
     28,
